@@ -104,7 +104,7 @@ export async function extractViaDom(
     }
 
     const item = items[i];
-    if (!item.rowElement) {
+    if (!item.rowElement || item.isGroupHeader) {
       onProgress?.(i + 1, total);
       continue;
     }

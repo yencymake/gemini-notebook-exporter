@@ -84,6 +84,37 @@ describe('dom-locator and download button placement', () => {
     expect(extractCleanTitle(row)).toBe('架构设计方案 v2');
   });
 
+  it('preserves source titles wrapped inside role="button" or <button> while stripping menu icon buttons', () => {
+    document.body.innerHTML = `
+      <aside class="source-panel">
+        <div class="toolbar-row">
+          <span>全选</span>
+          <mat-checkbox><input type="checkbox" /></mat-checkbox>
+        </div>
+        <div class="single-source-container">
+          <div role="button" tabindex="0">
+            <mat-icon>article</mat-icon>
+            <span>00_项目总纲与Antigravity开发交接卡_v3.4.md</span>
+          </div>
+          <button mat-icon-button aria-label="更多选项"><mat-icon>more_vert</mat-icon></button>
+          <mat-checkbox class="mat-mdc-checkbox-checked"><input type="checkbox" checked /></mat-checkbox>
+        </div>
+        <div class="single-source-container">
+          <button type="button" class="clickable-source-row">
+            <mat-icon>description</mat-icon>
+            <span>01_技术选型说明.md</span>
+          </button>
+          <mat-checkbox class="mat-mdc-checkbox-checked"><input type="checkbox" checked /></mat-checkbox>
+        </div>
+      </aside>
+    `;
+
+    const selection = getSelectionState(document);
+    expect(selection.checkedItems).toHaveLength(2);
+    expect(selection.checkedItems[0].title).toBe('00_项目总纲与Antigravity开发交接卡_v3.4.md');
+    expect(selection.checkedItems[1].title).toBe('01_技术选型说明.md');
+  });
+
   describe('button feedback state machine', () => {
     afterEach(() => {
       vi.useRealTimers();

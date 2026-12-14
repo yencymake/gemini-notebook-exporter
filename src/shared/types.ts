@@ -65,6 +65,7 @@ export interface BridgeContextInfo {
   cachedSourcesCount: number;
   cachedNotesCount: number;
   notebookTitle: string;
+  cachedSourcesPreview?: Array<{ title: string; sourceType?: number | string }>;
   lastSourceAstSample?: unknown;
 }
 

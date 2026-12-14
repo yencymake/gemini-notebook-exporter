@@ -256,6 +256,10 @@ function installMainBridge(): void {
       cachedSourcesCount: cached?.sources.length ?? 0,
       cachedNotesCount: cached?.notes.length ?? 0,
       notebookTitle: cached?.notebookTitle ?? 'Gemini Notebook',
+      cachedSourcesPreview: (cached?.sources ?? []).slice(0, 10).map((s) => ({
+        title: s.title,
+        sourceType: s.sourceType,
+      })),
       lastSourceAstSample,
     };
   }

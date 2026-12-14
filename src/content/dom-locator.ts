@@ -34,20 +34,40 @@ const SOURCE_ROW_SELECTORS = [
 const CHECKBOX_SELECTOR =
   'mat-checkbox, [role="checkbox"], input[type="checkbox"], .mdc-checkbox';
 
-const NOISE_WITHIN_ROW_SELECTOR = [
+const ICON_AND_CHECKBOX_NOISE_SELECTOR = [
   'mat-icon',
   '.material-icons',
   '.material-symbols-outlined',
   '.material-symbols-rounded',
+  'svg',
   'mat-checkbox',
   '[role="checkbox"]',
   'input[type="checkbox"]',
-  'button',
-  '[role="button"]',
-  '[aria-hidden="true"]',
-  'svg',
   '.mdc-checkbox',
+  '[aria-hidden="true"]',
 ].join(', ');
+
+const NOISE_WITHIN_ROW_SELECTOR = [
+  ICON_AND_CHECKBOX_NOISE_SELECTOR,
+  'button[mat-icon-button]',
+  'button.mat-mdc-icon-button',
+  'button[aria-haspopup]',
+  'button[aria-label*="更多"]',
+  'button[aria-label*="More" i]',
+  'button[aria-label*="Menu" i]',
+  'button[aria-label*="选项"]',
+].join(', ');
+
+const EXPLICIT_TITLE_SELECTORS = [
+  '.source-title',
+  '[class*="source-title"]',
+  '[class*="item-title"]',
+  '[class*="source-name"]',
+  '[data-test-id*="title"]',
+];
+
+const GENERIC_ARIA_LABEL_RE =
+  /^(更多|选项|菜单|选择|关闭|删除|more|options?|menu|select|close|delete)$/i;
 
 export function isCheckboxChecked(el: Element | null): boolean {
   if (!el) return false;
@@ -85,13 +105,43 @@ export function isCheckboxChecked(el: Element | null): boolean {
   return false;
 }
 
-export function extractCleanTitle(rowEl: Element): string {
-  const clone = rowEl.cloneNode(true) as Element;
-  const noiseNodes = clone.querySelectorAll(NOISE_WITHIN_ROW_SELECTOR);
+function cleanTextFromClone(el: Element, selector: string): string {
+  const clone = el.cloneNode(true) as Element;
+  const noiseNodes = clone.querySelectorAll(selector);
   for (const node of noiseNodes) {
     node.remove();
   }
   return (clone.textContent ?? '').replace(/\s+/g, ' ').trim();
+}
+
+export function extractCleanTitle(rowEl: Element): string {
+  // 1. Prefer explicit title sub-element if present
+  for (const selector of EXPLICIT_TITLE_SELECTORS) {
+    const titleEl = rowEl.querySelector(selector);
+    if (titleEl) {
+      const text = cleanTextFromClone(titleEl, ICON_AND_CHECKBOX_NOISE_SELECTOR);
+      if (text) return text;
+    }
+  }
+
+  // 2. Fallback to cloning entire row while keeping text inside role="button" / clickable containers
+  const rowText = cleanTextFromClone(rowEl, NOISE_WITHIN_ROW_SELECTOR);
+  if (rowText) return rowText;
+
+  // 3. Fallback to non-generic title / aria-label attributes
+  const candidates = [rowEl, ...Array.from(rowEl.querySelectorAll('[role="button"], button, [title]'))];
+  for (const cand of candidates) {
+    const attrTitle = cand.getAttribute('title')?.trim();
+    if (attrTitle && !GENERIC_ARIA_LABEL_RE.test(attrTitle)) {
+      return attrTitle.replace(/\s+/g, ' ');
+    }
+    const ariaLabel = cand.getAttribute('aria-label')?.trim();
+    if (ariaLabel && !GENERIC_ARIA_LABEL_RE.test(ariaLabel)) {
+      return ariaLabel.replace(/\s+/g, ' ');
+    }
+  }
+
+  return '';
 }
 
 function findCheckboxNear(container: Element): HTMLElement | null {
