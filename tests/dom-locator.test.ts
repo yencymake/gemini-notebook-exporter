@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   extractCleanTitle,
   findSelectAllAnchor,
@@ -82,5 +82,78 @@ describe('dom-locator and download button placement', () => {
       <span>架构设计方案 v2</span>
     `;
     expect(extractCleanTitle(row)).toBe('架构设计方案 v2');
+  });
+
+  describe('button feedback state machine', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('preserves exporting state across mount() and updateSelection() calls', () => {
+      document.body.innerHTML = '';
+      const panel = buildMockSourcesPanel();
+      document.body.appendChild(panel);
+
+      const anchor = findSelectAllAnchor(document)!;
+      const ctrl = new SourceDownloadButtonController(() => {});
+      ctrl.mount(anchor);
+      ctrl.updateSelection(3, false);
+
+      ctrl.setExporting(true, 1, 3);
+      const btn = document.getElementById('gne-download-btn') as HTMLButtonElement;
+      expect(btn.dataset.state).toBe('exporting');
+      expect(btn.textContent).toContain('1/3');
+      expect(btn.style.getPropertyValue('--gne-progress')).toBe('33%');
+
+      // Simulate MutationObserver sync calling mount() and updateSelection() while exporting
+      ctrl.mount(anchor);
+      ctrl.updateSelection(3, false);
+      expect(ctrl.getState()).toBe('exporting');
+      expect(btn.dataset.state).toBe('exporting');
+      expect(btn.textContent).toContain('1/3');
+    });
+
+    it('transitions through success and error feedback states and auto-resets to idle', () => {
+      vi.useFakeTimers();
+      document.body.innerHTML = '';
+      const panel = buildMockSourcesPanel();
+      document.body.appendChild(panel);
+
+      const anchor = findSelectAllAnchor(document)!;
+      const ctrl = new SourceDownloadButtonController(() => {});
+      ctrl.mount(anchor);
+      ctrl.updateSelection(2, false);
+
+      ctrl.setSuccess('已导出 2', 1500);
+      const btn = document.getElementById('gne-download-btn') as HTMLButtonElement;
+      expect(ctrl.getState()).toBe('success');
+      expect(btn.dataset.state).toBe('success');
+      expect(btn.textContent).toContain('已导出 2');
+
+      // mount() / updateSelection() during success should not overwrite the feedback
+      ctrl.mount(anchor);
+      ctrl.updateSelection(2, false);
+      expect(btn.dataset.state).toBe('success');
+
+      vi.advanceTimersByTime(1500);
+      expect(ctrl.getState()).toBe('idle');
+      expect(btn.dataset.state).toBe('idle');
+      expect(btn.textContent).toContain('2');
+
+      ctrl.setError('失败', 2000);
+      expect(ctrl.getState()).toBe('error');
+      expect(btn.dataset.state).toBe('error');
+      expect(btn.textContent).toContain('失败');
+
+      vi.advanceTimersByTime(2000);
+      expect(ctrl.getState()).toBe('idle');
+      expect(btn.dataset.state).toBe('idle');
+
+      ctrl.showToast('已导出 2 篇文档', 'success');
+      const toast = document.getElementById('gne-toast') as HTMLElement;
+      expect(toast.dataset.visible).toBe('true');
+      expect(toast.dataset.tone).toBe('success');
+      expect(toast.textContent).toContain('已导出 2 篇文档');
+    });
   });
 });

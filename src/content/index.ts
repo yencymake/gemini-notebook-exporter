@@ -17,6 +17,8 @@ const buttonCtrl = new SourceDownloadButtonController(() => {
 });
 
 async function handleDownloadClick(): Promise<void> {
+  buttonCtrl.triggerClickPulse();
+
   if (activeAbortController) {
     activeAbortController.abort();
     return;
@@ -24,6 +26,7 @@ async function handleDownloadClick(): Promise<void> {
 
   const selection = getSelectionState(document);
   if (selection.checkedItems.length === 0 && !selection.selectAllChecked) {
+    buttonCtrl.setError('未勾选');
     buttonCtrl.showToast('请先勾选至少一个来源', 'error');
     return;
   }
@@ -51,17 +54,22 @@ async function handleDownloadClick(): Promise<void> {
         ? `已导出：${result.filename}`
         : `已分别导出 ${result.exportedCount} 篇 Markdown`;
 
-    buttonCtrl.showToast(summary, 'info');
+    buttonCtrl.setSuccess(result.exportedCount > 1 ? `已导出 ${result.exportedCount}` : '已导出');
+    buttonCtrl.showToast(summary, 'success');
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
+      buttonCtrl.setExporting(false);
       buttonCtrl.showToast('已取消导出', 'info');
     } else {
       const msg = err instanceof Error ? err.message : String(err);
+      buttonCtrl.setError('失败');
       buttonCtrl.showToast(`导出失败：${msg}`, 'error');
     }
   } finally {
     activeAbortController = null;
-    buttonCtrl.setExporting(false);
+    if (buttonCtrl.getState() === 'exporting') {
+      buttonCtrl.setExporting(false);
+    }
     syncUiWithDom();
   }
 }
@@ -76,6 +84,12 @@ function syncUiWithDom(): void {
   buttonCtrl.mount(anchor);
   const selection = getSelectionState(document);
   buttonCtrl.updateSelection(selection.checkedItems.length, selection.selectAllChecked);
+}
+
+function isOwnUiNode(target: Node): boolean {
+  const el = target instanceof Element ? target : target.parentElement;
+  if (!el) return false;
+  return Boolean(el.closest('#gne-download-btn, #gne-toast'));
 }
 
 function bootstrap(): void {
@@ -99,8 +113,11 @@ function bootstrap(): void {
 
   syncUiWithDom();
 
-  const observer = new MutationObserver(() => {
-    scheduleSync();
+  const observer = new MutationObserver((mutations) => {
+    const hasExternalMutation = mutations.some((m) => !isOwnUiNode(m.target));
+    if (hasExternalMutation) {
+      scheduleSync();
+    }
   });
 
   if (document.body) {
