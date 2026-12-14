@@ -6,10 +6,7 @@
     "message": "Gemini Notebook 왼쪽 소스 패널에서 선택한 항목을 Markdown 또는 ZIP 파일로 내보냅니다."
   },
   "packAsZipTitle": {
-    "message": "다중 선택 시 ZIP으로 묶기"
-  },
-  "packAsZipDesc": {
-    "message": "단일 항목은 .md 직접 저장, 여러 항목은 .zip으로 압축"
+    "message": "여러 파일 ZIP 압축"
   },
   "exportingTooltip": {
     "message": "내보내는 중, 클릭하여 취소"

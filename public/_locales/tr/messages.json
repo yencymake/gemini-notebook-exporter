@@ -6,10 +6,7 @@
     "message": "Gemini Notebook sol kenar çubuğundan seçilen kaynakları Markdown veya ZIP olarak dışa aktarın."
   },
   "packAsZipTitle": {
-    "message": "Birden çok dosyayı ZIP olarak paketle"
-  },
-  "packAsZipDesc": {
-    "message": "Tek dosya .md indirir; birden çok dosya .zip olur"
+    "message": "Çoklu ZIP paketi"
   },
   "exportingTooltip": {
     "message": "Dışa aktarılıyor, iptal etmek için tıklayın"

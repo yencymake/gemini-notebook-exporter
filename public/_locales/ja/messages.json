@@ -6,10 +6,7 @@
     "message": "Gemini Notebook の左側のソース一覧から選択したドキュメントを Markdown または ZIP で書き出します。"
   },
   "packAsZipTitle": {
-    "message": "複数選択時に ZIP へまとめる"
-  },
-  "packAsZipDesc": {
-    "message": "1件は .md を直接保存、複数は .zip にまとめます"
+    "message": "複数ファイルを ZIP"
   },
   "exportingTooltip": {
     "message": "書き出し中（クリックで中止）"

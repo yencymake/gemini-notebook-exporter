@@ -7,23 +7,13 @@
     <link rel="stylesheet" href="./popup.css" />
   </head>
   <body>
-    <main class="card">
-      <header class="header">
-        <div class="title-group">
-          <img src="./icons/icon-48.png" alt="" class="logo" width="28" height="28" />
-          <h1 data-i18n="extName">Gemini Notebook Exporter</h1>
-        </div>
-        <span class="version">v0.1.0</span>
-      </header>
-
-      <label class="row toggle-row" for="packAsZip">
-        <div class="row-text">
-          <span class="row-title" data-i18n="packAsZipTitle">Pack multiple files as ZIP</span>
-          <span class="row-desc" data-i18n="packAsZipDesc">Single file downloads .md; multiple pack into .zip</span>
-        </div>
-        <input id="packAsZip" type="checkbox" class="switch" />
-      </label>
-    </main>
+    <label class="row" for="packAsZip">
+      <span class="label-group">
+        <img src="./icons/icon-48.png" alt="" class="logo" width="22" height="22" />
+        <span class="row-title" data-i18n="packAsZipTitle">ZIP multiple files</span>
+      </span>
+      <input id="packAsZip" type="checkbox" class="switch" />
+    </label>
 
     <script type="module" src="./popup.ts"></script>
   </body>

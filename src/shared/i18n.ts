@@ -2,8 +2,7 @@ export const FALLBACK_MESSAGES = {
   extName: 'Gemini Notebook Exporter',
   extDescription:
     'Export selected sources from the Gemini Notebook left sidebar to Markdown or ZIP.',
-  packAsZipTitle: 'Pack multiple files as ZIP',
-  packAsZipDesc: 'Single file downloads .md; multiple pack into .zip',
+  packAsZipTitle: 'ZIP multiple files',
   exportingTooltip: 'Exporting, click to cancel',
   exportingAria: 'Exporting $1, click to cancel',
   exportingLabel: 'Exporting',

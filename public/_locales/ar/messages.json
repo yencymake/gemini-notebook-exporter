@@ -6,10 +6,7 @@
     "message": "تصدير المصادر المحددة من الشريط الجانبي الأيمن/الأيسر في Gemini Notebook إلى Markdown أو ZIP."
   },
   "packAsZipTitle": {
-    "message": "ضغط الملفات المتعددة في ZIP"
-  },
-  "packAsZipDesc": {
-    "message": "ملف واحد ينزّل .md؛ عدة ملفات تُضغط في .zip"
+    "message": "ضغط عدة ملفات ZIP"
   },
   "exportingTooltip": {
     "message": "جارٍ التصدير، انقر للإلغاء"

@@ -6,10 +6,7 @@
     "message": "Ekspor sumber terpilih dari bilah kiri Gemini Notebook ke Markdown atau ZIP."
   },
   "packAsZipTitle": {
-    "message": "Kemas banyak file sebagai ZIP"
-  },
-  "packAsZipDesc": {
-    "message": "Satu file mengunduh .md; banyak file dikemas ke .zip"
+    "message": "ZIP banyak file"
   },
   "exportingTooltip": {
     "message": "Mengekspor, klik untuk membatalkan"

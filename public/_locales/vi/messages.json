@@ -6,10 +6,7 @@
     "message": "Xuất các nguồn đã chọn từ thanh bên trái của Gemini Notebook sang Markdown hoặc ZIP."
   },
   "packAsZipTitle": {
-    "message": "Nén nhiều tệp thành ZIP"
-  },
-  "packAsZipDesc": {
-    "message": "Một tệp tải .md; nhiều tệp nén thành .zip"
+    "message": "Nén nhiều tệp ZIP"
   },
   "exportingTooltip": {
     "message": "Đang xuất, nhấp để hủy"

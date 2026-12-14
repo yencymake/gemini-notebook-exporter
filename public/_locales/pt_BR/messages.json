@@ -6,10 +6,7 @@
     "message": "Exporte as fontes selecionadas da barra lateral esquerda do Gemini Notebook para Markdown ou ZIP."
   },
   "packAsZipTitle": {
-    "message": "Compactar vários arquivos em ZIP"
-  },
-  "packAsZipDesc": {
-    "message": "Um arquivo baixa .md; vários são compactados em .zip"
+    "message": "ZIP vários arquivos"
   },
   "exportingTooltip": {
     "message": "Exportando, clique para cancelar"

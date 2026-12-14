@@ -1,9 +1,6 @@
 :root {
   --bg: #ffffff;
-  --surface: #f7f8fa;
-  --border: #e5e7eb;
   --text: #111827;
-  --muted: #6b7280;
   --accent: #4f46e5;
   --switch-off: #d1d5db;
 }
@@ -11,10 +8,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #1e1f22;
-    --surface: #27292e;
-    --border: #363940;
     --text: #f3f4f6;
-    --muted: #9ca3af;
     --accent: #6366f1;
     --switch-off: #4b5563;
   }
@@ -27,55 +21,12 @@
 }
 
 body {
-  width: 260px;
+  width: 236px;
   background: var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 13px;
-  line-height: 1.45;
-}
-
-.card {
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.title-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.logo {
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  flex-shrink: 0;
-  display: block;
-}
-
-.header h1 {
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.version {
-  font-size: 11px;
-  color: var(--muted);
-  flex-shrink: 0;
+  line-height: 1.4;
 }
 
 .row {
@@ -83,37 +34,38 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 10px;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-
-.toggle-row {
+  padding: 10px 12px;
   cursor: pointer;
+  user-select: none;
 }
 
-.row-text {
+.label-group {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
 }
 
-.row-title {
-  font-size: 12.5px;
-  font-weight: 500;
+.logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  display: block;
 }
 
-.row-desc {
-  font-size: 11px;
-  color: var(--muted);
+.row-title {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .switch {
   appearance: none;
-  width: 36px;
-  height: 20px;
+  width: 34px;
+  height: 19px;
   border-radius: 999px;
   background: var(--switch-off);
   position: relative;
@@ -127,8 +79,8 @@ body {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
@@ -140,5 +92,5 @@ body {
 }
 
 .switch:checked::after {
-  transform: translateX(16px);
+  transform: translateX(15px);
 }

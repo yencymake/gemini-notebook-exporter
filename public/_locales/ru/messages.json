@@ -6,10 +6,7 @@
     "message": "Экспортируйте выбранные источники из левой панели Gemini Notebook в Markdown или ZIP."
   },
   "packAsZipTitle": {
-    "message": "Упаковывать несколько файлов в ZIP"
-  },
-  "packAsZipDesc": {
-    "message": "Один файл — сразу .md; несколько — в .zip"
+    "message": "ZIP для нескольких"
   },
   "exportingTooltip": {
     "message": "Экспорт… нажмите для отмены"

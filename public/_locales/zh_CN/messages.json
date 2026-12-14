@@ -6,10 +6,7 @@
     "message": "在 Gemini Notebook 左侧来源栏快速导出已选来源为 Markdown 或打包为 ZIP。"
   },
   "packAsZipTitle": {
-    "message": "多选时打包为 ZIP"
-  },
-  "packAsZipDesc": {
-    "message": "单选直接下 .md，多选合并为 .zip"
+    "message": "多选打包 ZIP"
   },
   "exportingTooltip": {
     "message": "导出中，点击可取消"

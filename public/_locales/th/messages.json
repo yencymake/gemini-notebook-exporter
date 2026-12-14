@@ -8,9 +8,6 @@
   "packAsZipTitle": {
     "message": "รวมหลายไฟล์เป็น ZIP"
   },
-  "packAsZipDesc": {
-    "message": "ไฟล์เดียวดาวน์โหลด .md; หลายไฟล์รวมเป็น .zip"
-  },
   "exportingTooltip": {
     "message": "กำลังส่งออก คลิกเพื่อยกเลิก"
   },

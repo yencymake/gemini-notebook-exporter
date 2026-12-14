@@ -6,10 +6,7 @@
     "message": "Gemini Notebook के बाएँ स्रोत पैनल से चयनित स्रोतों को Markdown या ZIP में निर्यात करें।"
   },
   "packAsZipTitle": {
-    "message": "कई फ़ाइलों को ZIP में पैक करें"
-  },
-  "packAsZipDesc": {
-    "message": "एक फ़ाइल सीधे .md डाउनलोड होगी; एक से अधिक .zip में"
+    "message": "कई फ़ाइलें ZIP करें"
   },
   "exportingTooltip": {
     "message": "निर्यात हो रहा है, रद्द करने के लिए क्लिक करें"
