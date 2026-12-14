@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "Gemini Notebook Exporter"
+  },
+  "extDescription": {
+    "message": "Export selected sources from the Gemini Notebook left sidebar to Markdown or ZIP."
+  },
+  "packAsZipTitle": {
+    "message": "Pack multiple files as ZIP"
+  },
+  "packAsZipDesc": {
+    "message": "Single file downloads .md; multiple pack into .zip"
+  },
+  "exportingTooltip": {
+    "message": "Exporting, click to cancel"
+  },
+  "exportingAria": {
+    "message": "Exporting $1, click to cancel"
+  },
+  "exportingLabel": {
+    "message": "Exporting"
+  },
+  "exportedLabel": {
+    "message": "Exported"
+  },
+  "exportFailedLabel": {
+    "message": "Export failed"
+  },
+  "exportSelectedTooltip": {
+    "message": "Export selected sources ($1) as Markdown"
+  },
+  "exportSelectedAria": {
+    "message": "Export selected sources ($1)"
+  },
+  "allSources": {
+    "message": "all"
+  },
+  "oneItem": {
+    "message": "1 item"
+  },
+  "nItems": {
+    "message": "$1 items"
+  },
+  "selectAtLeastOne": {
+    "message": "Please select at least one source first"
+  },
+  "exportDisabledAria": {
+    "message": "Export Markdown (select sources first)"
+  },
+  "exportCanceled": {
+    "message": "Export canceled"
+  },
+  "exportFailedWithReason": {
+    "message": "Export failed: $1"
+  },
+  "noExtractableContent": {
+    "message": "No exportable text found (source may be unsupported media or page layout changed)"
+  }
+}

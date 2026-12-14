@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "Gemini Notebook Exporter"
+  },
+  "extDescription": {
+    "message": "在 Gemini Notebook 左侧来源栏快速导出已选来源为 Markdown 或打包为 ZIP。"
+  },
+  "packAsZipTitle": {
+    "message": "多选时打包为 ZIP"
+  },
+  "packAsZipDesc": {
+    "message": "单选直接下 .md，多选合并为 .zip"
+  },
+  "exportingTooltip": {
+    "message": "导出中，点击可取消"
+  },
+  "exportingAria": {
+    "message": "导出中 $1，点击取消"
+  },
+  "exportingLabel": {
+    "message": "导出中"
+  },
+  "exportedLabel": {
+    "message": "已导出"
+  },
+  "exportFailedLabel": {
+    "message": "导出失败"
+  },
+  "exportSelectedTooltip": {
+    "message": "导出已选来源（$1）为 Markdown"
+  },
+  "exportSelectedAria": {
+    "message": "导出已选来源（$1）"
+  },
+  "allSources": {
+    "message": "全部"
+  },
+  "oneItem": {
+    "message": "1 项"
+  },
+  "nItems": {
+    "message": "$1 项"
+  },
+  "selectAtLeastOne": {
+    "message": "请先勾选至少一个来源"
+  },
+  "exportDisabledAria": {
+    "message": "导出 Markdown（请先勾选来源）"
+  },
+  "exportCanceled": {
+    "message": "已取消导出"
+  },
+  "exportFailedWithReason": {
+    "message": "导出失败：$1"
+  },
+  "noExtractableContent": {
+    "message": "未能提取到可导出的文本内容（可能为未解析的媒体或页面结构变化）"
+  }
+}

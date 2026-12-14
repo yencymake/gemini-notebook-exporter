@@ -14,8 +14,10 @@ export interface SelectAllAnchor {
   selectorMatched: string;
 }
 
-const SELECT_ALL_TEXT_RE = /^(全选|选择所有来源|全选来源|Select all(?:\s+sources)?)$/i;
-const GROUP_COUNT_RE = /[（(]\s*(\d+)\s*(?:条|项|个|items?|sources?)\s*[）)]\s*$/i;
+const SELECT_ALL_TEXT_RE =
+  /^(全选|选择所有来源|全选来源|全選|選擇所有來源|全選來源|Select all(?:\s+sources)?|すべて選択|すべてのソースを選択|모두 선택|모든 소스 선택|Seleccionar todo(?:s(?:\s+las\s+fuentes)?)?|Tout sélectionner|Sélectionner toutes?(?:\s+les\s+sources)?|Alle auswählen|Alle Quellen auswählen)$/i;
+const GROUP_COUNT_RE =
+  /[（(]\s*(\d+)\s*(?:条|條|项|項|个|個|件|개|items?|sources?|elementos?|éléments?|Elemente?|Quellen?)\s*[）)]\s*$/i;
 
 const SELECT_ALL_CONTAINER_SELECTORS = [
   '.select-all-sources-container',
@@ -67,7 +69,7 @@ const EXPLICIT_TITLE_SELECTORS = [
 ];
 
 const GENERIC_ARIA_LABEL_RE =
-  /^(更多|选项|菜单|选择|关闭|删除|more|options?|menu|select|close|delete)$/i;
+  /^(更多|选项|菜单|选择|关闭|删除|more|options?|menu|select|close|delete|その他|メニュー|閉じる|더보기|메뉴|닫기|más|opciones|menú|cerrar|plus|fermer|mehr|menü|schließen)$/i;
 
 export function isCheckboxChecked(el: Element | null): boolean {
   if (!el) return false;

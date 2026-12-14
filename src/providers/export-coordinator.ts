@@ -5,6 +5,7 @@ import {
   deduplicateFilename,
   triggerBrowserDownload,
 } from '../core/packager';
+import { t } from '../shared/i18n';
 import type { ExportSettings, ExportedDoc, SelectionState } from '../shared/types';
 import { extractViaDom } from './dom-provider';
 import { extractViaRpc, type ProgressCallback } from './rpc-provider';
@@ -42,7 +43,7 @@ export async function runExport(
   signal?: AbortSignal,
 ): Promise<ExportResult> {
   if (selection.checkedItems.length === 0 && !selection.selectAllChecked) {
-    throw new Error('请先勾选至少一个来源');
+    throw new Error(t('selectAtLeastOne'));
   }
 
   let notebookTitle = getNotebookTitleFromDocument();
@@ -88,7 +89,7 @@ export async function runExport(
   }
 
   if (docs.length === 0) {
-    throw new Error('未能提取到可导出的文本内容（可能为未解析的媒体或页面结构变化）');
+    throw new Error(t('noExtractableContent'));
   }
 
   const nowIso = new Date().toISOString();

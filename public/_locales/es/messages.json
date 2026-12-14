@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "Gemini Notebook Exporter"
+  },
+  "extDescription": {
+    "message": "Exporta las fuentes seleccionadas de la barra lateral de Gemini Notebook a Markdown o ZIP."
+  },
+  "packAsZipTitle": {
+    "message": "Empaquetar varios archivos en ZIP"
+  },
+  "packAsZipDesc": {
+    "message": "Un archivo descarga .md; varios se comprimen en .zip"
+  },
+  "exportingTooltip": {
+    "message": "Exportando, haz clic para cancelar"
+  },
+  "exportingAria": {
+    "message": "Exportando $1, haz clic para cancelar"
+  },
+  "exportingLabel": {
+    "message": "Exportando"
+  },
+  "exportedLabel": {
+    "message": "Exportado"
+  },
+  "exportFailedLabel": {
+    "message": "Error al exportar"
+  },
+  "exportSelectedTooltip": {
+    "message": "Exportar fuentes seleccionadas ($1) como Markdown"
+  },
+  "exportSelectedAria": {
+    "message": "Exportar fuentes seleccionadas ($1)"
+  },
+  "allSources": {
+    "message": "todas"
+  },
+  "oneItem": {
+    "message": "1 elemento"
+  },
+  "nItems": {
+    "message": "$1 elementos"
+  },
+  "selectAtLeastOne": {
+    "message": "Selecciona al menos una fuente primero"
+  },
+  "exportDisabledAria": {
+    "message": "Exportar Markdown (selecciona fuentes primero)"
+  },
+  "exportCanceled": {
+    "message": "Exportación cancelada"
+  },
+  "exportFailedWithReason": {
+    "message": "Error al exportar: $1"
+  },
+  "noExtractableContent": {
+    "message": "No se encontró texto exportable (medio no compatible o cambio en el diseño)"
+  }
+}

@@ -115,6 +115,32 @@ describe('dom-locator and download button placement', () => {
     expect(selection.checkedItems[1].title).toBe('01_技术选型说明.md');
   });
 
+  it('detects Select all anchors across multiple interface languages', () => {
+    const labels = [
+      'Select all sources',
+      '全選',
+      'すべて選択',
+      '모두 선택',
+      'Seleccionar todo',
+      'Tout sélectionner',
+      'Alle auswählen',
+    ];
+
+    for (const label of labels) {
+      document.body.innerHTML = `
+        <aside class="source-panel">
+          <div class="toolbar-row">
+            <span>${label}</span>
+            <mat-checkbox><input type="checkbox" /></mat-checkbox>
+          </div>
+        </aside>
+      `;
+      const anchor = findSelectAllAnchor(document);
+      expect(anchor, `Expected anchor for "${label}"`).not.toBeNull();
+      expect(anchor?.referenceNode.textContent?.trim()).toBe(label);
+    }
+  });
+
   describe('button feedback state machine', () => {
     afterEach(() => {
       vi.useRealTimers();

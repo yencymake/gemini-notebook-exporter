@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "Gemini Notebook Exporter"
+  },
+  "extDescription": {
+    "message": "Ausgewählte Quellen aus der linken Seitenleiste von Gemini Notebook als Markdown oder ZIP exportieren."
+  },
+  "packAsZipTitle": {
+    "message": "Mehrere Dateien als ZIP packen"
+  },
+  "packAsZipDesc": {
+    "message": "Einzeln direkt als .md, mehrfach als .zip"
+  },
+  "exportingTooltip": {
+    "message": "Wird exportiert, klicken zum Abbrechen"
+  },
+  "exportingAria": {
+    "message": "Exportiere $1, klicken zum Abbrechen"
+  },
+  "exportingLabel": {
+    "message": "Wird exportiert"
+  },
+  "exportedLabel": {
+    "message": "Exportiert"
+  },
+  "exportFailedLabel": {
+    "message": "Export fehlgeschlagen"
+  },
+  "exportSelectedTooltip": {
+    "message": "Ausgewählte Quellen ($1) als Markdown exportieren"
+  },
+  "exportSelectedAria": {
+    "message": "Ausgewählte Quellen ($1) exportieren"
+  },
+  "allSources": {
+    "message": "alle"
+  },
+  "oneItem": {
+    "message": "1 Element"
+  },
+  "nItems": {
+    "message": "$1 Elemente"
+  },
+  "selectAtLeastOne": {
+    "message": "Bitte zuerst mindestens eine Quelle auswählen"
+  },
+  "exportDisabledAria": {
+    "message": "Als Markdown exportieren (zuerst Quellen auswählen)"
+  },
+  "exportCanceled": {
+    "message": "Export abgebrochen"
+  },
+  "exportFailedWithReason": {
+    "message": "Export fehlgeschlagen: $1"
+  },
+  "noExtractableContent": {
+    "message": "Kein exportierbarer Text gefunden (nicht unterstütztes Medium oder geändertes Seitenlayout)"
+  }
+}

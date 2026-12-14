@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gemini Notebook Exporter</title>
+    <title data-i18n="extName">Gemini Notebook Exporter</title>
     <link rel="stylesheet" href="./popup.css" />
   </head>
   <body>
@@ -11,15 +11,15 @@
       <header class="header">
         <div class="title-group">
           <img src="./icons/icon-48.png" alt="" class="logo" width="28" height="28" />
-          <h1>Gemini Notebook Exporter</h1>
+          <h1 data-i18n="extName">Gemini Notebook Exporter</h1>
         </div>
         <span class="version">v0.1.0</span>
       </header>
 
       <label class="row toggle-row" for="packAsZip">
         <div class="row-text">
-          <span class="row-title">多选时打包为 ZIP</span>
-          <span class="row-desc">单选直接下 .md，多选合并为 .zip</span>
+          <span class="row-title" data-i18n="packAsZipTitle">Pack multiple files as ZIP</span>
+          <span class="row-desc" data-i18n="packAsZipDesc">Single file downloads .md; multiple pack into .zip</span>
         </div>
         <input id="packAsZip" type="checkbox" class="switch" />
       </label>

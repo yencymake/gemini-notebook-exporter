@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n';
 import type { SelectAllAnchor } from '../dom-locator';
 
 const BUTTON_ID = 'gne-download-btn';
@@ -323,10 +324,10 @@ export class SourceDownloadButtonController {
     this.button.style.setProperty('--gne-progress', `${pct}%`);
 
     const countHtml = total > 0 ? `<span class="gne-count">${done}/${total}</span>` : '';
-    const progressLabel = total > 0 ? `${done}/${total}` : '导出中';
+    const progressLabel = total > 0 ? `${done}/${total}` : t('exportingLabel');
     this.button.innerHTML = `${SPINNER_ICON_SVG}${countHtml}`;
-    this.button.title = '导出中，点击可取消';
-    this.button.setAttribute('aria-label', `导出中 ${progressLabel}，点击取消`);
+    this.button.title = t('exportingTooltip');
+    this.button.setAttribute('aria-label', t('exportingAria', progressLabel));
   }
 
   public setSuccess(durationMs = 1400): void {
@@ -338,8 +339,9 @@ export class SourceDownloadButtonController {
     this.button.style.removeProperty('--gne-progress');
     this.button.disabled = false;
     this.button.innerHTML = SUCCESS_ICON_SVG;
-    this.button.title = '已导出';
-    this.button.setAttribute('aria-label', '已导出');
+    const label = t('exportedLabel');
+    this.button.title = label;
+    this.button.setAttribute('aria-label', label);
 
     this.feedbackTimer = setTimeout(() => {
       this.resetToIdle();
@@ -355,8 +357,9 @@ export class SourceDownloadButtonController {
     this.button.style.removeProperty('--gne-progress');
     this.button.disabled = false;
     this.button.innerHTML = ERROR_ICON_SVG;
-    this.button.title = '导出失败';
-    this.button.setAttribute('aria-label', '导出失败');
+    const label = t('exportFailedLabel');
+    this.button.title = label;
+    this.button.setAttribute('aria-label', label);
 
     this.feedbackTimer = setTimeout(() => {
       this.resetToIdle();
@@ -459,12 +462,17 @@ export class SourceDownloadButtonController {
     this.button.innerHTML = `${DOWNLOAD_ICON_SVG}${countLabel}`;
 
     if (hasSelection) {
-      const nText = this.checkedCount > 0 ? `${this.checkedCount} 项` : '全部';
-      this.button.title = `导出已选来源（${nText}）为 Markdown`;
-      this.button.setAttribute('aria-label', `导出已选来源（${nText}）`);
+      const nText =
+        this.checkedCount === 1
+          ? t('oneItem')
+          : this.checkedCount > 1
+            ? t('nItems', String(this.checkedCount))
+            : t('allSources');
+      this.button.title = t('exportSelectedTooltip', nText);
+      this.button.setAttribute('aria-label', t('exportSelectedAria', nText));
     } else {
-      this.button.title = '请先勾选至少一个来源';
-      this.button.setAttribute('aria-label', '导出 Markdown（请先勾选来源）');
+      this.button.title = t('selectAtLeastOne');
+      this.button.setAttribute('aria-label', t('exportDisabledAria'));
     }
   }
 }

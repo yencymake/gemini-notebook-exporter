@@ -1,5 +1,6 @@
 import { runExport } from '../providers/export-coordinator';
 import { getBridgeContext } from '../providers/bridge-client';
+import { t } from '../shared/i18n';
 import { loadSettings, onSettingsChanged } from '../shared/storage';
 import type { ExportSettings, PopupMessage } from '../shared/types';
 import {
@@ -27,7 +28,7 @@ async function handleDownloadClick(): Promise<void> {
   const selection = getSelectionState(document);
   if (selection.checkedItems.length === 0 && !selection.selectAllChecked) {
     buttonCtrl.setError();
-    buttonCtrl.showToast('请先勾选至少一个来源', 'error');
+    buttonCtrl.showToast(t('selectAtLeastOne'), 'error');
     return;
   }
 
@@ -52,11 +53,11 @@ async function handleDownloadClick(): Promise<void> {
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
       buttonCtrl.setExporting(false);
-      buttonCtrl.showToast('已取消导出', 'info');
+      buttonCtrl.showToast(t('exportCanceled'), 'info');
     } else {
       const msg = err instanceof Error ? err.message : String(err);
       buttonCtrl.setError();
-      buttonCtrl.showToast(`导出失败：${msg}`, 'error');
+      buttonCtrl.showToast(t('exportFailedWithReason', msg), 'error');
     }
   } finally {
     activeAbortController = null;

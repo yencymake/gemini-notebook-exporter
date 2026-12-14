@@ -1,3 +1,4 @@
+import { applyDomI18n } from '../shared/i18n';
 import { loadSettings, saveSettings } from '../shared/storage';
 import type { ExportSettings, PopupMessage } from '../shared/types';
 
@@ -21,6 +22,7 @@ async function syncSettingsChange(partial: Partial<ExportSettings>): Promise<voi
 }
 
 async function init(): Promise<void> {
+  applyDomI18n(document);
   const settings = await loadSettings();
   packAsZipEl.checked = settings.packAsZip;
 

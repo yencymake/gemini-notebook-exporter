@@ -21,6 +21,11 @@ function copyPublicAssets() {
   if (existsSync(iconsSrc)) {
     cpSync(iconsSrc, iconsDest, { recursive: true });
   }
+  const localesSrc = resolve(publicDir, '_locales');
+  const localesDest = resolve(distDir, '_locales');
+  if (existsSync(localesSrc)) {
+    cpSync(localesSrc, localesDest, { recursive: true });
+  }
 }
 
 async function buildIifeTarget(entryRelativePath, outputFilename, name) {

@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "Gemini Notebook Exporter"
+  },
+  "extDescription": {
+    "message": "Gemini Notebook の左側のソース一覧から選択したドキュメントを Markdown または ZIP で書き出します。"
+  },
+  "packAsZipTitle": {
+    "message": "複数選択時に ZIP へまとめる"
+  },
+  "packAsZipDesc": {
+    "message": "1件は .md を直接保存、複数は .zip にまとめます"
+  },
+  "exportingTooltip": {
+    "message": "書き出し中（クリックで中止）"
+  },
+  "exportingAria": {
+    "message": "書き出し中 $1（クリックで中止）"
+  },
+  "exportingLabel": {
+    "message": "書き出し中"
+  },
+  "exportedLabel": {
+    "message": "書き出し完了"
+  },
+  "exportFailedLabel": {
+    "message": "書き出しに失敗しました"
+  },
+  "exportSelectedTooltip": {
+    "message": "選択したソース（$1）を Markdown として書き出す"
+  },
+  "exportSelectedAria": {
+    "message": "選択したソース（$1）を書き出す"
+  },
+  "allSources": {
+    "message": "すべて"
+  },
+  "oneItem": {
+    "message": "1 件"
+  },
+  "nItems": {
+    "message": "$1 件"
+  },
+  "selectAtLeastOne": {
+    "message": "ソースを1つ以上選択してください"
+  },
+  "exportDisabledAria": {
+    "message": "Markdown 書き出し（先にソースを選択してください）"
+  },
+  "exportCanceled": {
+    "message": "書き出しを中止しました"
+  },
+  "exportFailedWithReason": {
+    "message": "書き出し失敗：$1"
+  },
+  "noExtractableContent": {
+    "message": "書き出し可能なテキストを取得できませんでした（未対応のメディアまたは画面構造の変更の可能性があります）"
+  }
+}
