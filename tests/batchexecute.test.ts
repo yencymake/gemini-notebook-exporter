@@ -247,7 +247,7 @@ describe('batchexecute helpers', () => {
               ],
             ],
           ],
-          // Ordered list items
+          // Ordered list items with nested bullet child (CommonMark 4-space indent)
           [
             300,
             320,
@@ -260,9 +260,19 @@ describe('batchexecute helpers', () => {
           ],
           [
             320,
-            340,
+            335,
             [
-              [[320, 340, ['安装依赖']]],
+              [[320, 335, ['安装 Node 22']]],
+              [null, 1],
+              null,
+              [null, null, 1, { '101': '•', '102': 1, '103': 1 }],
+            ],
+          ],
+          [
+            335,
+            350,
+            [
+              [[335, 350, ['安装依赖']]],
               [null, 1],
               null,
               [null, null, 0, { '101': '2.', '102': 2, '103': 2 }],
@@ -294,6 +304,7 @@ describe('batchexecute helpers', () => {
         '| **领域核** | `packages/core` |',
         '',
         '1. 准备环境',
+        '    - 安装 Node 22',
         '2. 安装依赖',
       ].join('\n'),
     );

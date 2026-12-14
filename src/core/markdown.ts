@@ -119,6 +119,10 @@ function escapeYamlString(value: string): string {
   return `"${normalized}"`;
 }
 
+function isInternalTempUrl(url: string): boolean {
+  return /^https?:\/\/contribution\.usercontent\.google\.com\/download/i.test(url.trim());
+}
+
 export function formatDocumentMarkdown(doc: ExportedDoc, includeFrontmatter: boolean): string {
   const sections: string[] = [];
   const exportedAt = doc.exportedAt ?? new Date().toISOString();
@@ -128,7 +132,7 @@ export function formatDocumentMarkdown(doc: ExportedDoc, includeFrontmatter: boo
     if (doc.notebookTitle) {
       lines.push(`notebook: ${escapeYamlString(doc.notebookTitle)}`);
     }
-    if (doc.sourceUrl) {
+    if (doc.sourceUrl && !isInternalTempUrl(doc.sourceUrl)) {
       lines.push(`source_url: ${escapeYamlString(doc.sourceUrl)}`);
     }
     lines.push(`exported_at: ${escapeYamlString(exportedAt)}`);

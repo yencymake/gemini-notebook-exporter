@@ -73,5 +73,19 @@ describe('markdown conversion and cleaning', () => {
       false,
     );
     expect(withoutFrontmatter).toBe('# 已有标题\n\n正文。\n');
+
+    const withInternalTempUrl = formatDocumentMarkdown(
+      {
+        title: '内部上传文档',
+        notebookTitle: '测试库',
+        sourceUrl:
+          'https://contribution.usercontent.google.com/download?c=Cgpub3RlYm9va2xt&filename=test.md',
+        exportedAt: '2026-12-14T10:00:00.000Z',
+        markdown: '# 内部上传文档\n\n正文。',
+      },
+      true,
+    );
+    expect(withInternalTempUrl).not.toContain('source_url:');
+    expect(withInternalTempUrl).not.toContain('contribution.usercontent.google.com');
   });
 });

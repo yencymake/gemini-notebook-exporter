@@ -280,6 +280,8 @@ interface StyledRun {
 interface RenderedBlock {
   kind: 'heading' | 'list' | 'table' | 'hr' | 'code' | 'paragraph';
   text: string;
+  listIndentLevel?: number;
+  listOrdered?: boolean;
 }
 
 function isSkippableMetaString(text: string): boolean {
@@ -473,7 +475,6 @@ function renderParagraphAstBlock(block: unknown[]): RenderedBlock | null {
   // List item block
   if (listMeta) {
     const indentLevel = typeof listRaw?.[2] === 'number' ? Math.max(0, listRaw[2]) : 0;
-    const indent = '  '.repeat(indentLevel);
     const rawMarker = typeof listMeta['101'] === 'string' ? listMeta['101'].trim() : '';
     const listType = typeof listMeta['102'] === 'number' ? listMeta['102'] : undefined;
     const itemNum = typeof listMeta['103'] === 'number' ? listMeta['103'] : undefined;
@@ -484,7 +485,14 @@ function renderParagraphAstBlock(block: unknown[]): RenderedBlock | null {
       : '- ';
 
     const itemText = renderInlineRuns(runs).trim();
-    return itemText ? { kind: 'list', text: `${indent}${prefix}${itemText}` } : null;
+    return itemText
+      ? {
+          kind: 'list',
+          text: `${prefix}${itemText}`,
+          listIndentLevel: indentLevel,
+          listOrdered: isOrdered,
+        }
+      : null;
   }
 
   // Multi-line fenced code block when all non-empty runs are code
@@ -558,14 +566,45 @@ function renderTableBlock(tableData: unknown[]): RenderedBlock | null {
   return { kind: 'table', text: lines.join('\n') };
 }
 
+function formatBlockForOutput(
+  block: RenderedBlock,
+  listStack: Array<{ level: number; ordered: boolean; indentSpaces: number }>,
+): string {
+  if (block.kind !== 'list') {
+    listStack.length = 0;
+    return block.text;
+  }
+
+  const level = block.listIndentLevel ?? 0;
+  const ordered = Boolean(block.listOrdered);
+
+  while (listStack.length > 0 && listStack[listStack.length - 1].level >= level) {
+    listStack.pop();
+  }
+
+  let indentSpaces = 0;
+  if (listStack.length > 0) {
+    const parent = listStack[listStack.length - 1];
+    const step = parent.ordered ? 4 : 2;
+    indentSpaces = parent.indentSpaces + step + Math.max(0, level - parent.level - 1) * 2;
+  } else if (level > 0) {
+    indentSpaces = level * 2;
+  }
+
+  listStack.push({ level, ordered, indentSpaces });
+  return `${' '.repeat(indentSpaces)}${block.text}`;
+}
+
 function joinRenderedBlocks(blocks: RenderedBlock[]): string {
   if (blocks.length === 0) return '';
-  let out = blocks[0].text;
+  const listStack: Array<{ level: number; ordered: boolean; indentSpaces: number }> = [];
+  let out = formatBlockForOutput(blocks[0], listStack);
+
   for (let i = 1; i < blocks.length; i += 1) {
     const prev = blocks[i - 1];
     const curr = blocks[i];
     const separator = prev.kind === 'list' && curr.kind === 'list' ? '\n' : '\n\n';
-    out += separator + curr.text;
+    out += separator + formatBlockForOutput(curr, listStack);
   }
   return out.replace(/\n{3,}/g, '\n\n').trim();
 }
