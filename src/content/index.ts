@@ -48,14 +48,7 @@ async function handleDownloadClick(): Promise<void> {
       controller.signal,
     );
 
-    const summary = result.packedAsZip
-      ? `已打包导出 ${result.exportedCount} 篇文档：${result.filename}`
-      : result.exportedCount === 1
-        ? `已导出：${result.filename}`
-        : `已分别导出 ${result.exportedCount} 篇 Markdown`;
-
     buttonCtrl.setSuccess(result.exportedCount > 1 ? `已导出 ${result.exportedCount}` : '已导出');
-    buttonCtrl.showToast(summary, 'success');
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
       buttonCtrl.setExporting(false);

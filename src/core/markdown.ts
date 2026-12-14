@@ -125,17 +125,12 @@ function isInternalTempUrl(url: string): boolean {
 
 export function formatDocumentMarkdown(doc: ExportedDoc, includeFrontmatter: boolean): string {
   const sections: string[] = [];
-  const exportedAt = doc.exportedAt ?? new Date().toISOString();
 
   if (includeFrontmatter) {
     const lines = ['---', `title: ${escapeYamlString(doc.title || 'Untitled')}`];
-    if (doc.notebookTitle) {
-      lines.push(`notebook: ${escapeYamlString(doc.notebookTitle)}`);
-    }
     if (doc.sourceUrl && !isInternalTempUrl(doc.sourceUrl)) {
       lines.push(`source_url: ${escapeYamlString(doc.sourceUrl)}`);
     }
-    lines.push(`exported_at: ${escapeYamlString(exportedAt)}`);
     lines.push('---');
     sections.push(lines.join('\n'));
   }

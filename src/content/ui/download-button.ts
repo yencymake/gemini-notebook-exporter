@@ -22,12 +22,6 @@ const SPINNER_ICON_SVG = `
 </svg>
 `.trim();
 
-const CANCEL_ICON_SVG = `
-<svg class="gne-cancel-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-  <rect x="6" y="6" width="12" height="12" rx="2"/>
-</svg>
-`.trim();
-
 const SUCCESS_ICON_SVG = `
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <polyline points="20 6 9 17 4 12"/>
@@ -134,20 +128,11 @@ export function ensureInjectedStyles(): void {
       color: inherit;
     }
     #${BUTTON_ID}[data-state="exporting"]:hover {
-      border-color: rgba(239, 68, 68, 0.65);
-      background-color: rgba(239, 68, 68, 0.12);
+      border-color: rgba(99, 102, 241, 0.92);
+      background-color: rgba(99, 102, 241, 0.16);
     }
     #${BUTTON_ID}[data-state="exporting"] .gne-spinner {
       animation: gne-spin 0.8s linear infinite;
-      display: inline-block;
-    }
-    #${BUTTON_ID}[data-state="exporting"] .gne-cancel-icon {
-      display: none;
-    }
-    #${BUTTON_ID}[data-state="exporting"]:hover .gne-spinner {
-      display: none;
-    }
-    #${BUTTON_ID}[data-state="exporting"]:hover .gne-cancel-icon {
       display: inline-block;
     }
     #${BUTTON_ID}[data-state="success"] {
@@ -339,12 +324,12 @@ export class SourceDownloadButtonController {
     this.button.style.setProperty('--gne-progress', `${pct}%`);
 
     const progressText = total > 0 ? `${done}/${total}` : '导出中';
-    this.button.innerHTML = `${SPINNER_ICON_SVG}${CANCEL_ICON_SVG}<span class="gne-count">${progressText}</span>`;
+    this.button.innerHTML = `${SPINNER_ICON_SVG}<span class="gne-count">${progressText}</span>`;
     this.button.title = '导出中，点击可取消';
     this.button.setAttribute('aria-label', `导出中 ${progressText}，点击取消`);
   }
 
-  public setSuccess(label = '已导出', durationMs = 2000): void {
+  public setSuccess(label = '已导出', durationMs = 1600): void {
     this.clearFeedbackTimer();
     this.state = 'success';
     if (!this.button) return;

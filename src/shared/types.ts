@@ -8,7 +8,7 @@ export interface ExportSettings {
 
 export const DEFAULT_EXPORT_SETTINGS: ExportSettings = {
   packAsZip: true,
-  includeFrontmatter: true,
+  includeFrontmatter: false,
   extractMode: 'auto',
 };
 

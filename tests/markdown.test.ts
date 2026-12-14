@@ -60,8 +60,9 @@ describe('markdown conversion and cleaning', () => {
 
     expect(formatted).toContain('---');
     expect(formatted).toContain('title: "API: 设计规范"');
-    expect(formatted).toContain('notebook: "项目资料库"');
     expect(formatted).toContain('source_url: "https://example.com/spec"');
+    expect(formatted).not.toContain('notebook:');
+    expect(formatted).not.toContain('exported_at:');
     expect(formatted).toContain('# API: 设计规范');
     expect(formatted).toContain('正文第一段。');
 
