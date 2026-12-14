@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildBatchExecuteBody,
   buildBatchExecuteUrl,
+  extractAstSample,
   extractNotebookIdFromUrl,
   parseBatchExecuteResponse,
   parseNotesList,
@@ -122,5 +123,33 @@ describe('batchexecute helpers', () => {
     expect(parseBatchExecuteResponse(")]}'\nnot-json\n123")).toEqual([]);
     expect(parseNotebookSources(null)).toEqual({ notebookTitle: 'Gemini Notebook', sources: [] });
     expect(parseSourceFullText(null)).toEqual({ content: '' });
+  });
+
+  it('preserves repeated words, punctuation, numeric tokens, and joins inline runs per block', () => {
+    const astPayload = [
+      ['src-99999999', '00_项目总纲.md'],
+      [2],
+      [2],
+      [
+        [
+          [0, 30, ['本文件是', ['橡桥电台 92.0'], '，完整收口 Oakbridge 、 Oakbridge 与 ', '92', '。']],
+          [31, 111, ['--------------------------------------------------------------------------------']],
+          [112, 140, ['Oakbridge', ' / ', 'Oakbridge', ' ，重复词与标点不丢失']],
+        ],
+      ],
+    ];
+
+    const parsed = parseSourceFullText(astPayload);
+    expect(parsed.content).toBe(
+      [
+        '本文件是橡桥电台 92.0，完整收口 Oakbridge 、 Oakbridge 与 92。',
+        '---',
+        'Oakbridge / Oakbridge ，重复词与标点不丢失',
+      ].join('\n\n'),
+    );
+
+    const sample = extractAstSample(astPayload, 2) as unknown[];
+    expect(sample).toHaveLength(2);
+    expect(JSON.stringify(sample)).toContain('--------------------------------------------------------------------------------'.slice(0, 24) + '…');
   });
 });

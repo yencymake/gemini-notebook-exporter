@@ -1,6 +1,7 @@
 import {
   buildBatchExecuteBody,
   buildBatchExecuteUrl,
+  extractAstSample,
   extractNotebookIdFromUrl,
   parseBatchExecuteResponse,
   parseNotesList,
@@ -49,6 +50,7 @@ function installMainBridge(): void {
   const originalFetch = window.fetch.bind(window);
   const cacheByNotebook = new Map<string, CachedNotebookData>();
   const sourceContentCache = new Map<string, { title?: string; content: string }>();
+  let lastSourceAstSample: unknown = null;
 
   function getOrCreateCache(notebookId: string): CachedNotebookData {
     let entry = cacheByNotebook.get(notebookId);
@@ -91,6 +93,7 @@ function installMainBridge(): void {
             entry.updatedAt = Date.now();
           }
         } else if (frame.rpcId === RPC_GET_SOURCE) {
+          lastSourceAstSample = extractAstSample(frame.data);
           const parsed = parseSourceFullText(frame.data);
           if (parsed.content) {
             // Best effort key if sourceId appears in payload[0][0]
@@ -232,6 +235,7 @@ function installMainBridge(): void {
 
     const nbId = notebookId || extractNotebookIdFromUrl(window.location.href);
     const payload = await callBatchRpc(RPC_GET_SOURCE, [[sourceId], [2], [2]], nbId);
+    lastSourceAstSample = extractAstSample(payload);
     const parsed = parseSourceFullText(payload);
     if (parsed.content) {
       sourceContentCache.set(sourceId, parsed);
@@ -252,6 +256,7 @@ function installMainBridge(): void {
       cachedSourcesCount: cached?.sources.length ?? 0,
       cachedNotesCount: cached?.notes.length ?? 0,
       notebookTitle: cached?.notebookTitle ?? 'Gemini Notebook',
+      lastSourceAstSample,
     };
   }
 

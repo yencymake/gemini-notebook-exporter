@@ -274,8 +274,71 @@ function isSkippableMetaString(text: string): boolean {
   if (!trimmed) return true;
   if (UUID_LIKE_RE.test(trimmed)) return true;
   if (URL_LIKE_RE.test(trimmed) && !/\s/.test(trimmed)) return true;
-  if (/^[0-9]+$/.test(trimmed)) return true;
   return false;
+}
+
+function unwrapBlockContainer(node: unknown): unknown[] {
+  let curr: unknown = node;
+  for (let i = 0; i < 2; i += 1) {
+    if (
+      Array.isArray(curr) &&
+      curr.length === 1 &&
+      Array.isArray(curr[0]) &&
+      typeof curr[0][0] !== 'number'
+    ) {
+      curr = curr[0];
+    } else {
+      break;
+    }
+  }
+  return Array.isArray(curr) ? curr : [];
+}
+
+function collectInlineStrings(node: unknown, out: string[], depth = 0): void {
+  if (depth > 14) return;
+  if (typeof node === 'string') {
+    if (!isSkippableMetaString(node)) {
+      out.push(node.replace(/\r\n/g, '\n'));
+    }
+    return;
+  }
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      collectInlineStrings(child, out, depth + 1);
+    }
+  }
+}
+
+function normalizeBlockText(rawBlock: string): string {
+  const trimmed = rawBlock.trim();
+  if (!trimmed) return '';
+  if (/^-{20,}$/.test(trimmed)) {
+    return '---';
+  }
+  return trimmed;
+}
+
+export function extractAstSample(payload: unknown, maxBlocks = 15): unknown {
+  if (!Array.isArray(payload)) return null;
+  const target = payload.length > 3 && payload[3] != null ? payload[3] : payload;
+  const blocks = unwrapBlockContainer(target);
+  const sliced = (blocks.length > 0 ? blocks : Array.isArray(target) ? target : [target]).slice(
+    0,
+    maxBlocks,
+  );
+
+  const sanitizeNode = (node: unknown, depth = 0): unknown => {
+    if (depth > 10) return '[…]';
+    if (typeof node === 'string') {
+      return node.length > 24 ? `${node.slice(0, 24)}…` : node;
+    }
+    if (Array.isArray(node)) {
+      return node.slice(0, 20).map((item) => sanitizeNode(item, depth + 1));
+    }
+    return node;
+  };
+
+  return sliced.map((block) => sanitizeNode(block, 0));
 }
 
 export function parseSourceFullText(payload: unknown): {
@@ -297,49 +360,59 @@ export function parseSourceFullText(payload: unknown): {
     title = payload[0][1].trim() || undefined;
   }
 
-  const chunks: string[] = [];
-  const seen = new Set<string>();
+  const blocks: string[] = [];
 
-  const collectText = (node: unknown, depth = 0): void => {
-    if (depth > 12) return;
-    if (typeof node === 'string') {
-      const trimmed = node.trim();
-      if (!isSkippableMetaString(trimmed)) {
-        // Avoid duplicating the source title if it only appeared as metadata header
-        if (!title || trimmed !== title || chunks.length > 0) {
-          if (!seen.has(trimmed)) {
-            seen.add(trimmed);
-            chunks.push(trimmed);
-          }
+  const extractBlocksFromList = (list: unknown[]): void => {
+    for (const blockNode of list) {
+      const inlineParts: string[] = [];
+      collectInlineStrings(blockNode, inlineParts, 0);
+      const joined = normalizeBlockText(inlineParts.join(''));
+      if (joined) {
+        if (title && joined === title && blocks.length === 0) {
+          continue;
         }
-      }
-      return;
-    }
-    if (Array.isArray(node)) {
-      for (const child of node) {
-        collectText(child, depth + 1);
+        blocks.push(joined);
       }
     }
   };
 
-  // Standard hizoJc puts parsed text blocks at payload[3] (e.g. [[[[start, end, [text...]], ...]]])
+  // Standard hizoJc puts parsed text blocks at payload[3]
   if (payload.length > 3 && payload[3] != null) {
-    collectText(payload[3], 0);
+    const topBlocks = unwrapBlockContainer(payload[3]);
+    if (topBlocks.length > 0) {
+      extractBlocksFromList(topBlocks);
+    } else {
+      const inlineParts: string[] = [];
+      collectInlineStrings(payload[3], inlineParts, 0);
+      const joined = normalizeBlockText(inlineParts.join(''));
+      if (joined) blocks.push(joined);
+    }
   }
 
   // Fallback: scan remaining payload skipping header metadata [0..2]
-  if (chunks.length === 0) {
+  if (blocks.length === 0) {
     const startIdx = payload.length > 3 ? 3 : 0;
     for (let i = startIdx; i < payload.length; i += 1) {
-      collectText(payload[i], 0);
+      const item = payload[i];
+      if (Array.isArray(item)) {
+        extractBlocksFromList(unwrapBlockContainer(item));
+      } else if (typeof item === 'string' && !isSkippableMetaString(item)) {
+        const normalized = normalizeBlockText(item);
+        if (normalized) blocks.push(normalized);
+      }
     }
   }
-  if (chunks.length === 0) {
-    collectText(payload, 0);
+  if (blocks.length === 0) {
+    const inlineParts: string[] = [];
+    collectInlineStrings(payload, inlineParts, 0);
+    const joined = normalizeBlockText(inlineParts.join(''));
+    if (joined && (!title || joined !== title)) {
+      blocks.push(joined);
+    }
   }
 
   return {
     title,
-    content: chunks.join('\n\n').replace(/\n{3,}/g, '\n\n').trim(),
+    content: blocks.join('\n\n').replace(/\n{3,}/g, '\n\n').trim(),
   };
 }

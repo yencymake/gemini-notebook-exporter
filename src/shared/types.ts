@@ -65,6 +65,7 @@ export interface BridgeContextInfo {
   cachedSourcesCount: number;
   cachedNotesCount: number;
   notebookTitle: string;
+  lastSourceAstSample?: unknown;
 }
 
 export type BridgeAction =

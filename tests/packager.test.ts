@@ -18,11 +18,14 @@ describe('packager utilities', () => {
     expect(sanitized.length).toBeLessThanOrEqual(40);
   });
 
-  it('deduplicates colliding filenames case-insensitively', () => {
+  it('deduplicates colliding filenames case-insensitively and avoids double .md.md suffixes', () => {
     const used = new Set<string>();
     expect(deduplicateFilename('Notes', '.md', used)).toBe('Notes.md');
     expect(deduplicateFilename('notes', '.md', used)).toBe('notes (1).md');
     expect(deduplicateFilename('Notes', '.md', used)).toBe('Notes (2).md');
+    expect(deduplicateFilename('00_项目总纲.md', '.md', used)).toBe('00_项目总纲.md');
+    expect(deduplicateFilename('spec.MARKDOWN', '.md', used)).toBe('spec.md');
+    expect(deduplicateFilename('00_项目总纲.md', '.md', used)).toBe('00_项目总纲 (1).md');
   });
 
   it('builds dated ZIP filename and creates readable ZIP archive', async () => {

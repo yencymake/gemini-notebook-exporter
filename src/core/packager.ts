@@ -32,8 +32,12 @@ export function deduplicateFilename(
   extension: string,
   usedNames: Set<string>,
 ): string {
-  const safeBase = sanitizeFilename(baseName);
   const ext = extension.startsWith('.') ? extension : `.${extension}`;
+  let cleanedBase = baseName ?? '';
+  if (ext.toLowerCase() === '.md') {
+    cleanedBase = cleanedBase.replace(/\.(md|markdown)+$/i, '');
+  }
+  const safeBase = sanitizeFilename(cleanedBase);
   let candidate = `${safeBase}${ext}`;
   let counter = 1;
 
