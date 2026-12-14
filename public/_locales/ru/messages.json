@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "Gemini Notebook Exporter"
+  },
+  "extDescription": {
+    "message": "Экспортируйте выбранные источники из левой панели Gemini Notebook в Markdown или ZIP."
+  },
+  "packAsZipTitle": {
+    "message": "Упаковывать несколько файлов в ZIP"
+  },
+  "packAsZipDesc": {
+    "message": "Один файл — сразу .md; несколько — в .zip"
+  },
+  "exportingTooltip": {
+    "message": "Экспорт… нажмите для отмены"
+  },
+  "exportingAria": {
+    "message": "Экспорт $1, нажмите для отмены"
+  },
+  "exportingLabel": {
+    "message": "Экспорт"
+  },
+  "exportedLabel": {
+    "message": "Экспортировано"
+  },
+  "exportFailedLabel": {
+    "message": "Ошибка экспорта"
+  },
+  "exportSelectedTooltip": {
+    "message": "Экспортировать выбранные источники ($1) в Markdown"
+  },
+  "exportSelectedAria": {
+    "message": "Экспортировать выбранные источники ($1)"
+  },
+  "allSources": {
+    "message": "все"
+  },
+  "oneItem": {
+    "message": "1 элемент"
+  },
+  "nItems": {
+    "message": "$1 эл."
+  },
+  "selectAtLeastOne": {
+    "message": "Сначала выберите хотя бы один источник"
+  },
+  "exportDisabledAria": {
+    "message": "Экспорт в Markdown (сначала выберите источники)"
+  },
+  "exportCanceled": {
+    "message": "Экспорт отменён"
+  },
+  "exportFailedWithReason": {
+    "message": "Ошибка экспорта: $1"
+  },
+  "noExtractableContent": {
+    "message": "Не удалось извлечь текст для экспорта (неподдерживаемый формат или изменилась разметка)"
+  }
+}

@@ -45,12 +45,15 @@ export function t(key: I18nKey, substitutions?: string | string[]): string {
   return applySubstitutions(FALLBACK_MESSAGES[key], substitutions);
 }
 
+const RTL_LANG_RE = /^(ar|he|fa|ur)(?:$|[-_])/i;
+
 export function applyDomI18n(root: ParentNode = document): void {
   if (typeof chrome !== 'undefined' && chrome.i18n?.getUILanguage && typeof document !== 'undefined') {
     try {
       const lang = chrome.i18n.getUILanguage();
       if (lang) {
         document.documentElement.lang = lang;
+        document.documentElement.dir = RTL_LANG_RE.test(lang) ? 'rtl' : 'ltr';
       }
     } catch {
       // Ignore

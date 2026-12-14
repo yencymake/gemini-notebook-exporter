@@ -15,9 +15,9 @@ export interface SelectAllAnchor {
 }
 
 const SELECT_ALL_TEXT_RE =
-  /^(全选|选择所有来源|全选来源|全選|選擇所有來源|全選來源|Select all(?:\s+sources)?|すべて選択|すべてのソースを選択|모두 선택|모든 소스 선택|Seleccionar todo(?:s(?:\s+las\s+fuentes)?)?|Tout sélectionner|Sélectionner toutes?(?:\s+les\s+sources)?|Alle auswählen|Alle Quellen auswählen)$/i;
+  /^(全选|选择所有来源|全选来源|全選|選擇所有來源|全選來源|Select all(?:\s+sources)?|すべて選択|すべてのソースを選択|모두 선택|모든 소스 선택|Seleccionar todo(?:s(?:\s+las\s+fuentes)?)?|Selecionar tudo|Selecionar todas(?:\s+as\s+fontes)?|Tout sélectionner|Sélectionner toutes?(?:\s+les\s+sources)?|Alle auswählen|Alle Quellen auswählen|Chọn tất cả|Chọn tất cả nguồn|Pilih semua|Pilih semua sumber|सभी चुनें|सभी स्रोत चुनें|Seleziona tutto|Seleziona tutte(?:\s+le\s+fonti)?|Tümünü seç|Tüm kaynakları seç|Выбрать все|Выбрать все источники|เลือกทั้งหมด|เลือกแหล่งข้อมูลทั้งหมด|تحديد الكل|تحديد كل المصادر)$/i;
 const GROUP_COUNT_RE =
-  /[（(]\s*(\d+)\s*(?:条|條|项|項|个|個|件|개|items?|sources?|elementos?|éléments?|Elemente?|Quellen?)\s*[）)]\s*$/i;
+  /[（(]\s*(\d+)\s*(?:条|條|项|項|个|個|件|개|mục|รายการ|items?|sources?|elementos?|itens?|éléments?|elementi|Elemente?|Quellen?|öğeler?|элементов|элемента|элемент|عناصر|عنصر)\s*[）)]\s*$/i;
 
 const SELECT_ALL_CONTAINER_SELECTORS = [
   '.select-all-sources-container',
@@ -69,7 +69,7 @@ const EXPLICIT_TITLE_SELECTORS = [
 ];
 
 const GENERIC_ARIA_LABEL_RE =
-  /^(更多|选项|菜单|选择|关闭|删除|more|options?|menu|select|close|delete|その他|メニュー|閉じる|더보기|메뉴|닫기|más|opciones|menú|cerrar|plus|fermer|mehr|menü|schließen)$/i;
+  /^(更多|选项|菜单|选择|关闭|删除|more|options?|menu|select|close|delete|その他|メニュー|閉じる|더보기|메뉴|닫기|más|opciones|menú|cerrar|mais|opções|fechar|plus|fermer|mehr|menü|schließen|thêm|tùy chọn|đóng|lainnya|opsi|tutup|अधिक|विकल्प|बंद करें|altro|opzioni|chiudi|daha fazla|seçenekler|kapat|ещё|параметры|закрыть|เพิ่มเติม|ตัวเลือก|ปิด|المزيد|خيارات|إغلاق)$/i;
 
 export function isCheckboxChecked(el: Element | null): boolean {
   if (!el) return false;
@@ -241,6 +241,46 @@ export function findSelectAllAnchor(root: ParentNode = document): SelectAllAncho
         checkboxElement: cb,
         selectorMatched: `aria:${label.trim()}`,
       };
+    }
+  }
+
+  // Strategy 4: Language-agnostic structural fallback above source list
+  const firstSourceRow = SOURCE_ROW_SELECTORS.map((sel) => root.querySelector(sel)).find(
+    (el): el is HTMLElement => el instanceof HTMLElement,
+  );
+  if (firstSourceRow) {
+    let container: HTMLElement | null = firstSourceRow.parentElement;
+    for (let depth = 0; depth < 6 && container; depth += 1) {
+      const candidateCheckboxes = Array.from(container.querySelectorAll(CHECKBOX_SELECTOR)).filter(
+        (cb): cb is HTMLElement =>
+          cb instanceof HTMLElement &&
+          !cb.parentElement?.closest(CHECKBOX_SELECTOR) &&
+          !SOURCE_ROW_SELECTORS.some((sel) => Boolean(cb.closest(sel))) &&
+          Boolean(cb.compareDocumentPosition(firstSourceRow) & Node.DOCUMENT_POSITION_FOLLOWING),
+      );
+
+      if (candidateCheckboxes.length > 0) {
+        const cb = candidateCheckboxes[candidateCheckboxes.length - 1];
+        const prev = cb.previousElementSibling;
+        const isShortLabel =
+          prev instanceof HTMLElement &&
+          prev.matches('span, label, div, p') &&
+          prev.children.length === 0 &&
+          (prev.textContent ?? '').trim().length > 0 &&
+          (prev.textContent ?? '').trim().length <= 40;
+
+        const referenceNode = isShortLabel ? prev : cb;
+        const insertParent = referenceNode.parentElement ?? container;
+        const rowElement = cb.parentElement ?? container;
+        return {
+          rowElement,
+          insertParent,
+          referenceNode,
+          checkboxElement: cb,
+          selectorMatched: 'structural:above-source-list',
+        };
+      }
+      container = container.parentElement;
     }
   }
 

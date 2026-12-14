@@ -122,8 +122,17 @@ describe('dom-locator and download button placement', () => {
       'すべて選択',
       '모두 선택',
       'Seleccionar todo',
+      'Selecionar tudo',
       'Tout sélectionner',
       'Alle auswählen',
+      'Chọn tất cả',
+      'Pilih semua',
+      'सभी चुनें',
+      'Seleziona tutto',
+      'Tümünü seç',
+      'Выбрать все',
+      'เลือกทั้งหมด',
+      'تحديد الكل',
     ];
 
     for (const label of labels) {
@@ -138,6 +147,39 @@ describe('dom-locator and download button placement', () => {
       const anchor = findSelectAllAnchor(document);
       expect(anchor, `Expected anchor for "${label}"`).not.toBeNull();
       expect(anchor?.referenceNode.textContent?.trim()).toBe(label);
+    }
+  });
+
+  it('falls back to structural anchor above source list for unlisted languages', () => {
+    for (const unknownLabel of ['Zaznacz wszystko', 'Velja allt']) {
+      document.body.innerHTML = `
+        <aside class="source-panel">
+          <div class="toolbar-row">
+            <button type="button"><mat-icon>layers</mat-icon></button>
+            <span>${unknownLabel}</span>
+            <mat-checkbox class="mat-mdc-checkbox-checked"><input type="checkbox" checked /></mat-checkbox>
+          </div>
+          <div class="sources-list">
+            <div class="single-source-container">
+              <span>Document A</span>
+              <mat-checkbox><input type="checkbox" /></mat-checkbox>
+            </div>
+          </div>
+        </aside>
+      `;
+      const anchor = findSelectAllAnchor(document);
+      expect(anchor).not.toBeNull();
+      expect(anchor?.selectorMatched).toBe('structural:above-source-list');
+      expect(anchor?.referenceNode.textContent?.trim()).toBe(unknownLabel);
+
+      const ctrl = new SourceDownloadButtonController(() => {});
+      ctrl.mount(anchor!);
+      const btn = document.getElementById('gne-download-btn') as HTMLButtonElement;
+      expect(btn.nextElementSibling?.textContent?.trim()).toBe(unknownLabel);
+
+      const state = getSelectionState(document);
+      expect(state.hasSelectAll).toBe(true);
+      expect(state.selectAllChecked).toBe(true);
     }
   });
 

@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "Gemini Notebook Exporter"
+  },
+  "extDescription": {
+    "message": "Xuất các nguồn đã chọn từ thanh bên trái của Gemini Notebook sang Markdown hoặc ZIP."
+  },
+  "packAsZipTitle": {
+    "message": "Nén nhiều tệp thành ZIP"
+  },
+  "packAsZipDesc": {
+    "message": "Một tệp tải .md; nhiều tệp nén thành .zip"
+  },
+  "exportingTooltip": {
+    "message": "Đang xuất, nhấp để hủy"
+  },
+  "exportingAria": {
+    "message": "Đang xuất $1, nhấp để hủy"
+  },
+  "exportingLabel": {
+    "message": "Đang xuất"
+  },
+  "exportedLabel": {
+    "message": "Đã xuất"
+  },
+  "exportFailedLabel": {
+    "message": "Xuất thất bại"
+  },
+  "exportSelectedTooltip": {
+    "message": "Xuất các nguồn đã chọn ($1) sang Markdown"
+  },
+  "exportSelectedAria": {
+    "message": "Xuất các nguồn đã chọn ($1)"
+  },
+  "allSources": {
+    "message": "tất cả"
+  },
+  "oneItem": {
+    "message": "1 mục"
+  },
+  "nItems": {
+    "message": "$1 mục"
+  },
+  "selectAtLeastOne": {
+    "message": "Vui lòng chọn ít nhất một nguồn trước"
+  },
+  "exportDisabledAria": {
+    "message": "Xuất Markdown (hãy chọn nguồn trước)"
+  },
+  "exportCanceled": {
+    "message": "Đã hủy xuất"
+  },
+  "exportFailedWithReason": {
+    "message": "Xuất thất bại: $1"
+  },
+  "noExtractableContent": {
+    "message": "Không tìm thấy văn bản có thể xuất (phương tiện chưa hỗ trợ hoặc giao diện đã thay đổi)"
+  }
+}

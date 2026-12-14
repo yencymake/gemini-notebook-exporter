@@ -4,14 +4,32 @@ import { FALLBACK_MESSAGES, t } from '../src/shared/i18n';
 
 type LocaleMap = Record<string, { message?: unknown }>;
 
-const EXPECTED_LOCALES = ['de', 'en', 'es', 'fr', 'ja', 'ko', 'zh_CN', 'zh_TW'];
+const EXPECTED_LOCALES = [
+  'ar',
+  'de',
+  'en',
+  'es',
+  'fr',
+  'hi',
+  'id',
+  'it',
+  'ja',
+  'ko',
+  'pt_BR',
+  'ru',
+  'th',
+  'tr',
+  'vi',
+  'zh_CN',
+  'zh_TW',
+];
 
 const localeModules = import.meta.glob('../public/_locales/*/messages.json', {
   eager: true,
 });
 
 describe('chrome i18n locales and fallback helper', () => {
-  it('provides complete, valid messages.json files for all 8 supported locales', () => {
+  it('provides complete, valid messages.json files for all 17 supported locales', () => {
     const entriesByLocale = new Map<string, LocaleMap>();
 
     for (const [filePath, rawMod] of Object.entries(localeModules)) {

@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "Gemini Notebook Exporter"
+  },
+  "extDescription": {
+    "message": "Ekspor sumber terpilih dari bilah kiri Gemini Notebook ke Markdown atau ZIP."
+  },
+  "packAsZipTitle": {
+    "message": "Kemas banyak file sebagai ZIP"
+  },
+  "packAsZipDesc": {
+    "message": "Satu file mengunduh .md; banyak file dikemas ke .zip"
+  },
+  "exportingTooltip": {
+    "message": "Mengekspor, klik untuk membatalkan"
+  },
+  "exportingAria": {
+    "message": "Mengekspor $1, klik untuk membatalkan"
+  },
+  "exportingLabel": {
+    "message": "Mengekspor"
+  },
+  "exportedLabel": {
+    "message": "Diekspor"
+  },
+  "exportFailedLabel": {
+    "message": "Ekspor gagal"
+  },
+  "exportSelectedTooltip": {
+    "message": "Ekspor sumber terpilih ($1) sebagai Markdown"
+  },
+  "exportSelectedAria": {
+    "message": "Ekspor sumber terpilih ($1)"
+  },
+  "allSources": {
+    "message": "semua"
+  },
+  "oneItem": {
+    "message": "1 item"
+  },
+  "nItems": {
+    "message": "$1 item"
+  },
+  "selectAtLeastOne": {
+    "message": "Pilih setidaknya satu sumber terlebih dahulu"
+  },
+  "exportDisabledAria": {
+    "message": "Ekspor Markdown (pilih sumber terlebih dahulu)"
+  },
+  "exportCanceled": {
+    "message": "Ekspor dibatalkan"
+  },
+  "exportFailedWithReason": {
+    "message": "Ekspor gagal: $1"
+  },
+  "noExtractableContent": {
+    "message": "Tidak ada teks yang dapat diekspor (media tidak didukung atau tata letak berubah)"
+  }
+}

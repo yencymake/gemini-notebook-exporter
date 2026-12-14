@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "Gemini Notebook Exporter"
+  },
+  "extDescription": {
+    "message": "Gemini Notebook के बाएँ स्रोत पैनल से चयनित स्रोतों को Markdown या ZIP में निर्यात करें।"
+  },
+  "packAsZipTitle": {
+    "message": "कई फ़ाइलों को ZIP में पैक करें"
+  },
+  "packAsZipDesc": {
+    "message": "एक फ़ाइल सीधे .md डाउनलोड होगी; एक से अधिक .zip में"
+  },
+  "exportingTooltip": {
+    "message": "निर्यात हो रहा है, रद्द करने के लिए क्लिक करें"
+  },
+  "exportingAria": {
+    "message": "$1 निर्यात हो रहा है, रद्द करने के लिए क्लिक करें"
+  },
+  "exportingLabel": {
+    "message": "निर्यात हो रहा है"
+  },
+  "exportedLabel": {
+    "message": "निर्यात पूर्ण"
+  },
+  "exportFailedLabel": {
+    "message": "निर्यात विफल"
+  },
+  "exportSelectedTooltip": {
+    "message": "चयनित स्रोत ($1) को Markdown के रूप में निर्यात करें"
+  },
+  "exportSelectedAria": {
+    "message": "चयनित स्रोत ($1) निर्यात करें"
+  },
+  "allSources": {
+    "message": "सभी"
+  },
+  "oneItem": {
+    "message": "1 आइटम"
+  },
+  "nItems": {
+    "message": "$1 आइटम"
+  },
+  "selectAtLeastOne": {
+    "message": "कृपया पहले कम से कम एक स्रोत चुनें"
+  },
+  "exportDisabledAria": {
+    "message": "Markdown निर्यात करें (पहले स्रोत चुनें)"
+  },
+  "exportCanceled": {
+    "message": "निर्यात रद्द किया गया"
+  },
+  "exportFailedWithReason": {
+    "message": "निर्यात विफल: $1"
+  },
+  "noExtractableContent": {
+    "message": "निर्यात करने योग्य पाठ नहीं मिला (असमर्थित मीडिया या पेज लेआउट में बदलाव)"
+  }
+}

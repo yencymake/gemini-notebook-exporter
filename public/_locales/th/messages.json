@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "Gemini Notebook Exporter"
+  },
+  "extDescription": {
+    "message": "ส่งออกแหล่งข้อมูลที่เลือกจากแถบด้านซ้ายของ Gemini Notebook เป็น Markdown หรือ ZIP"
+  },
+  "packAsZipTitle": {
+    "message": "รวมหลายไฟล์เป็น ZIP"
+  },
+  "packAsZipDesc": {
+    "message": "ไฟล์เดียวดาวน์โหลด .md; หลายไฟล์รวมเป็น .zip"
+  },
+  "exportingTooltip": {
+    "message": "กำลังส่งออก คลิกเพื่อยกเลิก"
+  },
+  "exportingAria": {
+    "message": "กำลังส่งออก $1 คลิกเพื่อยกเลิก"
+  },
+  "exportingLabel": {
+    "message": "กำลังส่งออก"
+  },
+  "exportedLabel": {
+    "message": "ส่งออกแล้ว"
+  },
+  "exportFailedLabel": {
+    "message": "ส่งออกล้มเหลว"
+  },
+  "exportSelectedTooltip": {
+    "message": "ส่งออกแหล่งข้อมูลที่เลือก ($1) เป็น Markdown"
+  },
+  "exportSelectedAria": {
+    "message": "ส่งออกแหล่งข้อมูลที่เลือก ($1)"
+  },
+  "allSources": {
+    "message": "ทั้งหมด"
+  },
+  "oneItem": {
+    "message": "1 รายการ"
+  },
+  "nItems": {
+    "message": "$1 รายการ"
+  },
+  "selectAtLeastOne": {
+    "message": "โปรดเลือกแหล่งข้อมูลอย่างน้อยหนึ่งรายการก่อน"
+  },
+  "exportDisabledAria": {
+    "message": "ส่งออก Markdown (เลือกแหล่งข้อมูลก่อน)"
+  },
+  "exportCanceled": {
+    "message": "ยกเลิกการส่งออกแล้ว"
+  },
+  "exportFailedWithReason": {
+    "message": "ส่งออกล้มเหลว: $1"
+  },
+  "noExtractableContent": {
+    "message": "ไม่พบข้อความที่ส่งออกได้ (สื่อไม่รองรับหรือโครงสร้างหน้าเว็บเปลี่ยนไป)"
+  }
+}

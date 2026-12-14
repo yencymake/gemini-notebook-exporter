@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "Gemini Notebook Exporter"
+  },
+  "extDescription": {
+    "message": "Gemini Notebook sol kenar çubuğundan seçilen kaynakları Markdown veya ZIP olarak dışa aktarın."
+  },
+  "packAsZipTitle": {
+    "message": "Birden çok dosyayı ZIP olarak paketle"
+  },
+  "packAsZipDesc": {
+    "message": "Tek dosya .md indirir; birden çok dosya .zip olur"
+  },
+  "exportingTooltip": {
+    "message": "Dışa aktarılıyor, iptal etmek için tıklayın"
+  },
+  "exportingAria": {
+    "message": "$1 dışa aktarılıyor, iptal etmek için tıklayın"
+  },
+  "exportingLabel": {
+    "message": "Dışa aktarılıyor"
+  },
+  "exportedLabel": {
+    "message": "Dışa aktarıldı"
+  },
+  "exportFailedLabel": {
+    "message": "Dışa aktarma başarısız"
+  },
+  "exportSelectedTooltip": {
+    "message": "Seçilen kaynakları ($1) Markdown olarak dışa aktar"
+  },
+  "exportSelectedAria": {
+    "message": "Seçilen kaynakları ($1) dışa aktar"
+  },
+  "allSources": {
+    "message": "tümü"
+  },
+  "oneItem": {
+    "message": "1 öğe"
+  },
+  "nItems": {
+    "message": "$1 öğe"
+  },
+  "selectAtLeastOne": {
+    "message": "Lütfen önce en az bir kaynak seçin"
+  },
+  "exportDisabledAria": {
+    "message": "Markdown olarak dışa aktar (önce kaynak seçin)"
+  },
+  "exportCanceled": {
+    "message": "Dışa aktarma iptal edildi"
+  },
+  "exportFailedWithReason": {
+    "message": "Dışa aktarma başarısız: $1"
+  },
+  "noExtractableContent": {
+    "message": "Dışa aktarılabilir metin bulunamadı (desteklenmeyen medya veya sayfa düzeni değişmiş)"
+  }
+}

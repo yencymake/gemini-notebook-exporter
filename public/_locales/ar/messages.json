@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "Gemini Notebook Exporter"
+  },
+  "extDescription": {
+    "message": "تصدير المصادر المحددة من الشريط الجانبي الأيمن/الأيسر في Gemini Notebook إلى Markdown أو ZIP."
+  },
+  "packAsZipTitle": {
+    "message": "ضغط الملفات المتعددة في ZIP"
+  },
+  "packAsZipDesc": {
+    "message": "ملف واحد ينزّل .md؛ عدة ملفات تُضغط في .zip"
+  },
+  "exportingTooltip": {
+    "message": "جارٍ التصدير، انقر للإلغاء"
+  },
+  "exportingAria": {
+    "message": "جارٍ تصدير $1، انقر للإلغاء"
+  },
+  "exportingLabel": {
+    "message": "جارٍ التصدير"
+  },
+  "exportedLabel": {
+    "message": "تم التصدير"
+  },
+  "exportFailedLabel": {
+    "message": "فشل التصدير"
+  },
+  "exportSelectedTooltip": {
+    "message": "تصدير المصادر المحددة ($1) بصيغة Markdown"
+  },
+  "exportSelectedAria": {
+    "message": "تصدير المصادر المحددة ($1)"
+  },
+  "allSources": {
+    "message": "الكل"
+  },
+  "oneItem": {
+    "message": "عنصر واحد"
+  },
+  "nItems": {
+    "message": "$1 عناصر"
+  },
+  "selectAtLeastOne": {
+    "message": "يرجى تحديد مصدر واحد على الأقل أولاً"
+  },
+  "exportDisabledAria": {
+    "message": "تصدير Markdown (حدد المصادر أولاً)"
+  },
+  "exportCanceled": {
+    "message": "تم إلغاء التصدير"
+  },
+  "exportFailedWithReason": {
+    "message": "فشل التصدير: $1"
+  },
+  "noExtractableContent": {
+    "message": "لم يتم العثور على نص قابل للتصدير (وسائط غير مدعومة أو تغيّر تخطيط الصفحة)"
+  }
+}

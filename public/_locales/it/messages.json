@@ -1,0 +1,59 @@
+{
+  "extName": {
+    "message": "Gemini Notebook Exporter"
+  },
+  "extDescription": {
+    "message": "Esporta le fonti selezionate dalla barra laterale sinistra di Gemini Notebook in Markdown o ZIP."
+  },
+  "packAsZipTitle": {
+    "message": "Comprimi più file in ZIP"
+  },
+  "packAsZipDesc": {
+    "message": "Un file scarica .md; più file vengono compressi in .zip"
+  },
+  "exportingTooltip": {
+    "message": "Esportazione in corso, clicca per annullare"
+  },
+  "exportingAria": {
+    "message": "Esportazione di $1, clicca per annullare"
+  },
+  "exportingLabel": {
+    "message": "Esportazione"
+  },
+  "exportedLabel": {
+    "message": "Esportato"
+  },
+  "exportFailedLabel": {
+    "message": "Esportazione non riuscita"
+  },
+  "exportSelectedTooltip": {
+    "message": "Esporta le fonti selezionate ($1) come Markdown"
+  },
+  "exportSelectedAria": {
+    "message": "Esporta le fonti selezionate ($1)"
+  },
+  "allSources": {
+    "message": "tutte"
+  },
+  "oneItem": {
+    "message": "1 elemento"
+  },
+  "nItems": {
+    "message": "$1 elementi"
+  },
+  "selectAtLeastOne": {
+    "message": "Seleziona prima almeno una fonte"
+  },
+  "exportDisabledAria": {
+    "message": "Esporta Markdown (seleziona prima le fonti)"
+  },
+  "exportCanceled": {
+    "message": "Esportazione annullata"
+  },
+  "exportFailedWithReason": {
+    "message": "Esportazione non riuscita: $1"
+  },
+  "noExtractableContent": {
+    "message": "Nessun testo esportabile trovato (media non supportato o layout modificato)"
+  }
+}
