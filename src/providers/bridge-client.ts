@@ -71,8 +71,8 @@ export function fetchNotebookIndex(notebookId?: string): Promise<NotebookIndex> 
 export function fetchSourceContent(
   sourceId: string,
   notebookId?: string,
-): Promise<{ title?: string; content: string }> {
-  return sendBridgeRequest<{ title?: string; content: string }>(
+): Promise<{ title?: string; content: string; isMarkdown?: boolean }> {
+  return sendBridgeRequest<{ title?: string; content: string; isMarkdown?: boolean }>(
     'FETCH_SOURCE_CONTENT',
     { sourceId, notebookId },
     20_000,

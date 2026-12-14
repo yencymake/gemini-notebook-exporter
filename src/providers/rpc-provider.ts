@@ -148,7 +148,7 @@ export async function extractViaRpc(
       async (src) => {
         try {
           const res = await fetchSourceContent(src.id, index.notebookId);
-          const md = htmlToMarkdown(res.content);
+          const md = res.isMarkdown ? res.content.trim() : htmlToMarkdown(res.content);
           completed += 1;
           onProgress?.(completed, total);
           if (!md) return null;

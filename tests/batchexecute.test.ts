@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { formatDocumentMarkdown } from '../src/core/markdown';
 import {
   buildBatchExecuteBody,
   buildBatchExecuteUrl,
@@ -151,5 +152,161 @@ describe('batchexecute helpers', () => {
     const sample = extractAstSample(astPayload, 2) as unknown[];
     expect(sample).toHaveLength(2);
     expect(JSON.stringify(sample)).toContain('--------------------------------------------------------------------------------'.slice(0, 24) + '…');
+  });
+
+  it('renders real hizoJc AST headings, bold, inline code, lists, HR, and GFM tables into Markdown', () => {
+    const codeFlag = [null, null, null, null, null, null, null, true];
+    const boldCodeFlag = [true, null, null, null, null, null, null, true];
+    const italicFlag = [null, true];
+    const strikeFlag = [null, null, null, true];
+
+    const realAstPayload = [
+      ['src-real-19', '19_交接指南.md'],
+      [2],
+      [2],
+      [
+        [
+          // H1 (typeCode 8)
+          [0, 20, [[[0, 20, ['19. 橡桥电台 92.0']]], [null, 8]]],
+          // Paragraph with bold, italic, strike, and inline code
+          [
+            20,
+            80,
+            [
+              [
+                [20, 25, ['定位说明：', [true]]],
+                [25, 32, [' 本文件面向 ']],
+                [32, 43, ['Antigravity', [true]]],
+                [43, 47, [' 与 ']],
+                [47, 54, ['<title>', codeFlag]],
+                [54, 62, [' 斜体 ', italicFlag]],
+                [62, 70, ['已废弃', strikeFlag]],
+              ],
+            ],
+          ],
+          // HR
+          [80, 110, [[[80, 110, ['\n-------------------------']]]]],
+          // H2 (typeCode 9) and H3 (typeCode 10)
+          [110, 130, [[[110, 130, ['一、架构与命名']]], [null, 9]]],
+          [130, 145, [[[130, 145, ['子章节']]], [null, 10]]],
+          // Unordered list with bold+code merged runs and nested indent
+          [
+            145,
+            210,
+            [
+              [
+                [145, 154, ['手机桌面显示短名（', [true]]],
+                [154, 162, ['app.json', boldCodeFlag]],
+                [162, 165, [' / ', [true]]],
+                [165, 175, ['Info.plist', boldCodeFlag]],
+                [175, 177, ['）：', [true]]],
+                [177, 187, [' 英文 ']],
+                [187, 196, ['Oakbridge', codeFlag]],
+              ],
+              [null, 1],
+              null,
+              [null, null, 0, { '101': '•', '102': 1, '103': 1 }],
+            ],
+          ],
+          [
+            210,
+            230,
+            [
+              [[210, 230, ['嵌套子项说明']]],
+              [null, 1],
+              null,
+              [null, null, 1, { '101': '•', '102': 1, '103': 1 }],
+            ],
+          ],
+          // Table block (block[2] == null, block[4] = [rows, cols, rowsArray])
+          [
+            230,
+            300,
+            null,
+            null,
+            [
+              2,
+              2,
+              [
+                [
+                  230,
+                  260,
+                  [
+                    [230, 240, [[230, 240, [[[230, 240, ['模块', [true]]]]]]]],
+                    [240, 260, [[240, 260, [[[240, 260, ['目录']]]]]]],
+                  ],
+                ],
+                [
+                  260,
+                  300,
+                  [
+                    [260, 280, [[260, 280, [[[260, 280, ['领域核', [true]]]]]]]],
+                    [280, 300, [[280, 300, [[[280, 300, ['packages/core', codeFlag]]]]]]],
+                  ],
+                ],
+              ],
+            ],
+          ],
+          // Ordered list items
+          [
+            300,
+            320,
+            [
+              [[300, 320, ['准备环境']]],
+              [null, 1],
+              null,
+              [null, null, 0, { '101': '1.', '102': 2, '103': 1 }],
+            ],
+          ],
+          [
+            320,
+            340,
+            [
+              [[320, 340, ['安装依赖']]],
+              [null, 1],
+              null,
+              [null, null, 0, { '101': '2.', '102': 2, '103': 2 }],
+            ],
+          ],
+        ],
+      ],
+    ];
+
+    const parsed = parseSourceFullText(realAstPayload);
+    expect(parsed.isMarkdown).toBe(true);
+    expect(parsed.content).toBe(
+      [
+        '# 19. 橡桥电台 92.0',
+        '',
+        '**定位说明：** 本文件面向 **Antigravity** 与 `<title>` *斜体* ~~已废弃~~',
+        '',
+        '---',
+        '',
+        '## 一、架构与命名',
+        '',
+        '### 子章节',
+        '',
+        '- **手机桌面显示短名（`app.json` / `Info.plist`）：** 英文 `Oakbridge`',
+        '  - 嵌套子项说明',
+        '',
+        '| **模块** | 目录 |',
+        '| --- | --- |',
+        '| **领域核** | `packages/core` |',
+        '',
+        '1. 准备环境',
+        '2. 安装依赖',
+      ].join('\n'),
+    );
+
+    // Ensure formatDocumentMarkdown does not inject a duplicate H1 when AST already provides '# ...'
+    const formatted = formatDocumentMarkdown(
+      {
+        title: '19_交接指南.md',
+        markdown: parsed.content,
+      },
+      false,
+    );
+    expect(formatted.startsWith('# 19. 橡桥电台 92.0\n')).toBe(true);
+    expect(formatted).not.toContain('# 19_交接指南.md');
   });
 });

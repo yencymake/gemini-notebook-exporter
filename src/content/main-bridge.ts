@@ -49,7 +49,10 @@ function installMainBridge(): void {
 
   const originalFetch = window.fetch.bind(window);
   const cacheByNotebook = new Map<string, CachedNotebookData>();
-  const sourceContentCache = new Map<string, { title?: string; content: string }>();
+  const sourceContentCache = new Map<
+    string,
+    { title?: string; content: string; isMarkdown?: boolean }
+  >();
   let lastSourceAstSample: unknown = null;
 
   function getOrCreateCache(notebookId: string): CachedNotebookData {
@@ -227,7 +230,7 @@ function installMainBridge(): void {
   async function handleFetchSourceContent(
     sourceId: string,
     notebookId?: string,
-  ): Promise<{ title?: string; content: string }> {
+  ): Promise<{ title?: string; content: string; isMarkdown?: boolean }> {
     const cached = sourceContentCache.get(sourceId);
     if (cached && cached.content) {
       return cached;

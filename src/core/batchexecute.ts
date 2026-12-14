@@ -269,6 +269,19 @@ export function parseNotesList(payload: unknown): NoteRecord[] {
   return notes;
 }
 
+interface StyledRun {
+  text: string;
+  bold: boolean;
+  italic: boolean;
+  strike: boolean;
+  code: boolean;
+}
+
+interface RenderedBlock {
+  kind: 'heading' | 'list' | 'table' | 'hr' | 'code' | 'paragraph';
+  text: string;
+}
+
 function isSkippableMetaString(text: string): boolean {
   const trimmed = text.trim();
   if (!trimmed) return true;
@@ -312,10 +325,249 @@ function collectInlineStrings(node: unknown, out: string[], depth = 0): void {
 function normalizeBlockText(rawBlock: string): string {
   const trimmed = rawBlock.trim();
   if (!trimmed) return '';
-  if (/^-{20,}$/.test(trimmed)) {
+  if (/^[-_*]{10,}$/.test(trimmed)) {
     return '---';
   }
   return trimmed;
+}
+
+function isAstRunTuple(item: unknown): item is [number, number, [string, unknown[]?]] {
+  return (
+    Array.isArray(item) &&
+    typeof item[0] === 'number' &&
+    typeof item[1] === 'number' &&
+    Array.isArray(item[2]) &&
+    typeof item[2][0] === 'string'
+  );
+}
+
+function parseStyledRuns(runsArray: unknown[]): StyledRun[] | null {
+  if (runsArray.length === 0) return null;
+  const runs: StyledRun[] = [];
+  for (const item of runsArray) {
+    if (!isAstRunTuple(item)) {
+      return null;
+    }
+    const text = item[2][0].replace(/\r\n/g, '\n');
+    const flags = Array.isArray(item[2][1]) ? item[2][1] : [];
+    runs.push({
+      text,
+      bold: flags[0] === true,
+      italic: flags[1] === true,
+      strike: flags[3] === true,
+      code: flags[7] === true,
+    });
+  }
+  return runs;
+}
+
+function wrapDelimiterPreservingEdges(content: string, delimiter: string): string {
+  if (!content.trim()) return content;
+  const match = content.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  if (!match) return `${delimiter}${content}${delimiter}`;
+  const [, lead, core, trail] = match;
+  if (!core) return content;
+  return `${lead}${delimiter}${core}${delimiter}${trail}`;
+}
+
+function formatInlineCode(text: string): string {
+  if (!text.trim()) return text;
+  const match = text.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  const lead = match?.[1] ?? '';
+  const core = match?.[2] ?? text;
+  const trail = match?.[3] ?? '';
+  if (!core) return text;
+
+  const backtickRuns = core.match(/`+/g) ?? [];
+  const maxBackticks = backtickRuns.reduce((max, s) => Math.max(max, s.length), 0);
+  const fence = '`'.repeat(maxBackticks + 1);
+  const needsPadding = core.startsWith('`') || core.endsWith('`');
+  const inner = needsPadding ? ` ${core} ` : core;
+  return `${lead}${fence}${inner}${fence}${trail}`;
+}
+
+function renderRunsByFlag(
+  runs: StyledRun[],
+  flagOrder: Array<'bold' | 'italic' | 'strike'>,
+): string {
+  if (runs.length === 0) return '';
+  if (flagOrder.length === 0) {
+    return runs.map((r) => (r.code ? formatInlineCode(r.text) : r.text)).join('');
+  }
+
+  const [flag, ...rest] = flagOrder;
+  const parts: string[] = [];
+  let i = 0;
+
+  while (i < runs.length) {
+    const active = runs[i][flag];
+    let j = i + 1;
+    while (j < runs.length && runs[j][flag] === active) {
+      j += 1;
+    }
+    const group = runs.slice(i, j);
+    const rendered = renderRunsByFlag(group, rest);
+    if (active) {
+      const delimiter = flag === 'bold' ? '**' : flag === 'italic' ? '*' : '~~';
+      parts.push(wrapDelimiterPreservingEdges(rendered, delimiter));
+    } else {
+      parts.push(rendered);
+    }
+    i = j;
+  }
+
+  return parts.join('');
+}
+
+function renderInlineRuns(runs: StyledRun[]): string {
+  return renderRunsByFlag(runs, ['bold', 'italic', 'strike']);
+}
+
+function renderParagraphAstBlock(block: unknown[]): RenderedBlock | null {
+  const paraData = block[2];
+  if (!Array.isArray(paraData)) return null;
+
+  const runsCandidate = Array.isArray(paraData[0]) ? paraData[0] : null;
+  const runs = runsCandidate ? parseStyledRuns(runsCandidate) : null;
+
+  if (!runs) {
+    const fallbackParts: string[] = [];
+    collectInlineStrings(block, fallbackParts, 0);
+    const normalized = normalizeBlockText(fallbackParts.join(''));
+    return normalized ? { kind: 'paragraph', text: normalized } : null;
+  }
+
+  const blockStyle = Array.isArray(paraData[1]) ? paraData[1] : null;
+  const typeCode = blockStyle && typeof blockStyle[1] === 'number' ? blockStyle[1] : null;
+  const listRaw = Array.isArray(paraData[3]) ? paraData[3] : null;
+  const listMeta =
+    listRaw && listRaw[3] && typeof listRaw[3] === 'object'
+      ? (listRaw[3] as Record<string, unknown>)
+      : null;
+
+  const plainJoined = runs.map((r) => r.text).join('');
+  const trimmedPlain = plainJoined.trim();
+  if (!trimmedPlain) return null;
+
+  // Horizontal rule block (e.g. "\n----------------...")
+  if (typeCode == null && !listMeta && /^[-_*]{10,}$/.test(trimmedPlain)) {
+    return { kind: 'hr', text: '---' };
+  }
+
+  // Heading block: 8 -> H1 .. 13 -> H6
+  if (typeCode != null && typeCode >= 8 && typeCode <= 13 && !listMeta) {
+    const level = typeCode - 7;
+    let headingText = renderInlineRuns(runs).trim();
+    if (
+      headingText.startsWith('**') &&
+      headingText.endsWith('**') &&
+      headingText.indexOf('**', 2) === headingText.length - 2
+    ) {
+      headingText = headingText.slice(2, -2).trim();
+    }
+    return headingText
+      ? { kind: 'heading', text: `${'#'.repeat(level)} ${headingText}` }
+      : null;
+  }
+
+  // List item block
+  if (listMeta) {
+    const indentLevel = typeof listRaw?.[2] === 'number' ? Math.max(0, listRaw[2]) : 0;
+    const indent = '  '.repeat(indentLevel);
+    const rawMarker = typeof listMeta['101'] === 'string' ? listMeta['101'].trim() : '';
+    const listType = typeof listMeta['102'] === 'number' ? listMeta['102'] : undefined;
+    const itemNum = typeof listMeta['103'] === 'number' ? listMeta['103'] : undefined;
+
+    const isOrdered = listType === 2 || /^\d+[.)]$/.test(rawMarker);
+    const prefix = isOrdered
+      ? `${/^\d+\.$/.test(rawMarker) ? rawMarker : `${itemNum ?? 1}.`} `
+      : '- ';
+
+    const itemText = renderInlineRuns(runs).trim();
+    return itemText ? { kind: 'list', text: `${indent}${prefix}${itemText}` } : null;
+  }
+
+  // Multi-line fenced code block when all non-empty runs are code
+  const nonEmptyRuns = runs.filter((r) => r.text.length > 0);
+  if (
+    nonEmptyRuns.length > 0 &&
+    nonEmptyRuns.every((r) => r.code) &&
+    plainJoined.includes('\n')
+  ) {
+    const codeBody = plainJoined.replace(/^\n+|\n+$/g, '');
+    return { kind: 'code', text: `\`\`\`\n${codeBody}\n\`\`\`` };
+  }
+
+  const rendered = renderInlineRuns(runs).trim();
+  return rendered ? { kind: 'paragraph', text: rendered } : null;
+}
+
+function renderCellBlocks(cellBlocks: unknown[]): string {
+  const parts: string[] = [];
+  for (const b of cellBlocks) {
+    if (!Array.isArray(b)) continue;
+    const rendered = renderParagraphAstBlock(b);
+    if (rendered && rendered.text) {
+      parts.push(rendered.text);
+    }
+  }
+  return parts
+    .join('<br>')
+    .replace(/\r?\n/g, '<br>')
+    .replace(/\|/g, '\\|')
+    .trim();
+}
+
+function renderTableBlock(tableData: unknown[]): RenderedBlock | null {
+  const rowsRaw = Array.isArray(tableData[2]) ? tableData[2] : null;
+  if (!rowsRaw || rowsRaw.length === 0) return null;
+
+  const colCountHint = typeof tableData[1] === 'number' ? tableData[1] : 0;
+  const rows: string[][] = [];
+  let maxCols = colCountHint;
+
+  for (const rowNode of rowsRaw) {
+    if (!Array.isArray(rowNode) || !Array.isArray(rowNode[2])) continue;
+    const cellsRaw = rowNode[2];
+    const rowCells: string[] = [];
+    for (const cellNode of cellsRaw) {
+      if (Array.isArray(cellNode) && Array.isArray(cellNode[2])) {
+        rowCells.push(renderCellBlocks(cellNode[2]));
+      } else {
+        rowCells.push('');
+      }
+    }
+    maxCols = Math.max(maxCols, rowCells.length);
+    rows.push(rowCells);
+  }
+
+  if (rows.length === 0 || maxCols === 0) return null;
+
+  const normalizeRow = (cells: string[]): string => {
+    const padded = Array.from({ length: maxCols }, (_, idx) => cells[idx] ?? '');
+    return `| ${padded.join(' | ')} |`;
+  };
+
+  const lines: string[] = [];
+  lines.push(normalizeRow(rows[0]));
+  lines.push(`| ${Array.from({ length: maxCols }, () => '---').join(' | ')} |`);
+  for (let i = 1; i < rows.length; i += 1) {
+    lines.push(normalizeRow(rows[i]));
+  }
+
+  return { kind: 'table', text: lines.join('\n') };
+}
+
+function joinRenderedBlocks(blocks: RenderedBlock[]): string {
+  if (blocks.length === 0) return '';
+  let out = blocks[0].text;
+  for (let i = 1; i < blocks.length; i += 1) {
+    const prev = blocks[i - 1];
+    const curr = blocks[i];
+    const separator = prev.kind === 'list' && curr.kind === 'list' ? '\n' : '\n\n';
+    out += separator + curr.text;
+  }
+  return out.replace(/\n{3,}/g, '\n\n').trim();
 }
 
 export function extractAstSample(payload: unknown, maxBlocks = 15): unknown {
@@ -344,6 +596,7 @@ export function extractAstSample(payload: unknown, maxBlocks = 15): unknown {
 export function parseSourceFullText(payload: unknown): {
   title?: string;
   content: string;
+  isMarkdown?: boolean;
 } {
   if (!payload) {
     return { content: '' };
@@ -360,18 +613,48 @@ export function parseSourceFullText(payload: unknown): {
     title = payload[0][1].trim() || undefined;
   }
 
-  const blocks: string[] = [];
+  const renderedBlocks: RenderedBlock[] = [];
+  let hasAstBlocks = false;
 
   const extractBlocksFromList = (list: unknown[]): void => {
     for (const blockNode of list) {
+      if (!Array.isArray(blockNode)) continue;
+
+      // Table block: [start, end, null, null, [rowCount, colCount, rows]]
+      if (blockNode[2] == null && Array.isArray(blockNode[4])) {
+        const table = renderTableBlock(blockNode[4]);
+        if (table) {
+          hasAstBlocks = true;
+          renderedBlocks.push(table);
+          continue;
+        }
+      }
+
+      // Structured paragraph / heading / list AST block
+      if (Array.isArray(blockNode[2]) && Array.isArray(blockNode[2][0])) {
+        const firstInner = blockNode[2][0][0];
+        if (isAstRunTuple(firstInner)) {
+          hasAstBlocks = true;
+          const rendered = renderParagraphAstBlock(blockNode);
+          if (rendered) {
+            if (title && rendered.text === title && renderedBlocks.length === 0) {
+              continue;
+            }
+            renderedBlocks.push(rendered);
+          }
+          continue;
+        }
+      }
+
+      // Legacy / plain-text fallback block
       const inlineParts: string[] = [];
       collectInlineStrings(blockNode, inlineParts, 0);
       const joined = normalizeBlockText(inlineParts.join(''));
       if (joined) {
-        if (title && joined === title && blocks.length === 0) {
+        if (title && joined === title && renderedBlocks.length === 0) {
           continue;
         }
-        blocks.push(joined);
+        renderedBlocks.push({ kind: 'paragraph', text: joined });
       }
     }
   };
@@ -385,12 +668,12 @@ export function parseSourceFullText(payload: unknown): {
       const inlineParts: string[] = [];
       collectInlineStrings(payload[3], inlineParts, 0);
       const joined = normalizeBlockText(inlineParts.join(''));
-      if (joined) blocks.push(joined);
+      if (joined) renderedBlocks.push({ kind: 'paragraph', text: joined });
     }
   }
 
   // Fallback: scan remaining payload skipping header metadata [0..2]
-  if (blocks.length === 0) {
+  if (renderedBlocks.length === 0) {
     const startIdx = payload.length > 3 ? 3 : 0;
     for (let i = startIdx; i < payload.length; i += 1) {
       const item = payload[i];
@@ -398,21 +681,22 @@ export function parseSourceFullText(payload: unknown): {
         extractBlocksFromList(unwrapBlockContainer(item));
       } else if (typeof item === 'string' && !isSkippableMetaString(item)) {
         const normalized = normalizeBlockText(item);
-        if (normalized) blocks.push(normalized);
+        if (normalized) renderedBlocks.push({ kind: 'paragraph', text: normalized });
       }
     }
   }
-  if (blocks.length === 0) {
+  if (renderedBlocks.length === 0) {
     const inlineParts: string[] = [];
     collectInlineStrings(payload, inlineParts, 0);
     const joined = normalizeBlockText(inlineParts.join(''));
     if (joined && (!title || joined !== title)) {
-      blocks.push(joined);
+      renderedBlocks.push({ kind: 'paragraph', text: joined });
     }
   }
 
   return {
     title,
-    content: blocks.join('\n\n').replace(/\n{3,}/g, '\n\n').trim(),
+    content: joinRenderedBlocks(renderedBlocks),
+    isMarkdown: hasAstBlocks,
   };
 }
