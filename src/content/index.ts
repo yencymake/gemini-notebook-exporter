@@ -26,7 +26,7 @@ async function handleDownloadClick(): Promise<void> {
 
   const selection = getSelectionState(document);
   if (selection.checkedItems.length === 0 && !selection.selectAllChecked) {
-    buttonCtrl.setError('未勾选');
+    buttonCtrl.setError();
     buttonCtrl.showToast('请先勾选至少一个来源', 'error');
     return;
   }
@@ -39,7 +39,7 @@ async function handleDownloadClick(): Promise<void> {
   buttonCtrl.setExporting(true, 0, selection.checkedItems.length);
 
   try {
-    const result = await runExport(
+    await runExport(
       selection,
       settings,
       (done, total) => {
@@ -48,14 +48,14 @@ async function handleDownloadClick(): Promise<void> {
       controller.signal,
     );
 
-    buttonCtrl.setSuccess(result.exportedCount > 1 ? `已导出 ${result.exportedCount}` : '已导出');
+    buttonCtrl.setSuccess();
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
       buttonCtrl.setExporting(false);
       buttonCtrl.showToast('已取消导出', 'info');
     } else {
       const msg = err instanceof Error ? err.message : String(err);
-      buttonCtrl.setError('失败');
+      buttonCtrl.setError();
       buttonCtrl.showToast(`导出失败：${msg}`, 'error');
     }
   } finally {

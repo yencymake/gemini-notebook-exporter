@@ -147,8 +147,7 @@ export function ensureInjectedStyles(): void {
       color: #ef4444;
       animation: gne-shake 0.34s ease-in-out;
     }
-    #${BUTTON_ID} .gne-count,
-    #${BUTTON_ID} .gne-label {
+    #${BUTTON_ID} .gne-count {
       font-variant-numeric: tabular-nums;
       font-size: 11.5px;
       line-height: 1;
@@ -323,13 +322,14 @@ export class SourceDownloadButtonController {
     const pct = total > 0 ? Math.min(100, Math.max(8, Math.round((done / total) * 100))) : 25;
     this.button.style.setProperty('--gne-progress', `${pct}%`);
 
-    const progressText = total > 0 ? `${done}/${total}` : '导出中';
-    this.button.innerHTML = `${SPINNER_ICON_SVG}<span class="gne-count">${progressText}</span>`;
+    const countHtml = total > 0 ? `<span class="gne-count">${done}/${total}</span>` : '';
+    const progressLabel = total > 0 ? `${done}/${total}` : '导出中';
+    this.button.innerHTML = `${SPINNER_ICON_SVG}${countHtml}`;
     this.button.title = '导出中，点击可取消';
-    this.button.setAttribute('aria-label', `导出中 ${progressText}，点击取消`);
+    this.button.setAttribute('aria-label', `导出中 ${progressLabel}，点击取消`);
   }
 
-  public setSuccess(label = '已导出', durationMs = 1600): void {
+  public setSuccess(durationMs = 1400): void {
     this.clearFeedbackTimer();
     this.state = 'success';
     if (!this.button) return;
@@ -337,16 +337,16 @@ export class SourceDownloadButtonController {
     this.button.dataset.state = 'success';
     this.button.style.removeProperty('--gne-progress');
     this.button.disabled = false;
-    this.button.innerHTML = `${SUCCESS_ICON_SVG}<span class="gne-label">${escapeHtml(label)}</span>`;
-    this.button.title = label;
-    this.button.setAttribute('aria-label', label);
+    this.button.innerHTML = SUCCESS_ICON_SVG;
+    this.button.title = '已导出';
+    this.button.setAttribute('aria-label', '已导出');
 
     this.feedbackTimer = setTimeout(() => {
       this.resetToIdle();
     }, durationMs);
   }
 
-  public setError(label = '失败', durationMs = 2400): void {
+  public setError(durationMs = 2000): void {
     this.clearFeedbackTimer();
     this.state = 'error';
     if (!this.button) return;
@@ -354,9 +354,9 @@ export class SourceDownloadButtonController {
     this.button.dataset.state = 'error';
     this.button.style.removeProperty('--gne-progress');
     this.button.disabled = false;
-    this.button.innerHTML = `${ERROR_ICON_SVG}<span class="gne-label">${escapeHtml(label)}</span>`;
-    this.button.title = label;
-    this.button.setAttribute('aria-label', label);
+    this.button.innerHTML = ERROR_ICON_SVG;
+    this.button.title = '导出失败';
+    this.button.setAttribute('aria-label', '导出失败');
 
     this.feedbackTimer = setTimeout(() => {
       this.resetToIdle();

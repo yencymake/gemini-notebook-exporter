@@ -10,50 +10,19 @@
     <main class="card">
       <header class="header">
         <div class="title-group">
-          <img src="./icons/icon-48.png" alt="" class="logo" width="30" height="30" />
-          <div>
-            <h1>Gemini Notebook Exporter</h1>
-            <p class="subtitle">左侧来源快捷导出设置</p>
-          </div>
+          <img src="./icons/icon-48.png" alt="" class="logo" width="28" height="28" />
+          <h1>Gemini Notebook Exporter</h1>
         </div>
+        <span class="version">v0.1.0</span>
       </header>
 
-      <section class="settings">
-        <label class="row toggle-row" for="packAsZip">
-          <div class="row-text">
-            <span class="row-title">多选时打包为 ZIP</span>
-            <span class="row-desc">单选直接下载 .md；多选默认合并压缩</span>
-          </div>
-          <input id="packAsZip" type="checkbox" class="switch" />
-        </label>
-
-        <label class="row toggle-row" for="includeFrontmatter">
-          <div class="row-text">
-            <span class="row-title">包含 YAML Frontmatter</span>
-            <span class="row-desc">在文档顶部保留标题与外部来源链接（默认关闭）</span>
-          </div>
-          <input id="includeFrontmatter" type="checkbox" class="switch" />
-        </label>
-
-        <div class="row select-row">
-          <div class="row-text">
-            <label class="row-title" for="extractMode">内容提取模式</label>
-            <span class="row-desc">默认自动：优先后台无感拉取，失败自动回退 DOM</span>
-          </div>
-          <select id="extractMode" class="select">
-            <option value="auto">自动（推荐）</option>
-            <option value="rpc">仅后台接口</option>
-            <option value="dom">仅页面模拟</option>
-          </select>
+      <label class="row toggle-row" for="packAsZip">
+        <div class="row-text">
+          <span class="row-title">多选时打包为 ZIP</span>
+          <span class="row-desc">单选直接下 .md，多选合并为 .zip</span>
         </div>
-      </section>
-
-      <footer class="footer">
-        <button id="copyDiagnosticsBtn" type="button" class="btn-secondary">
-          复制当前页诊断信息
-        </button>
-        <p id="statusMsg" class="status" role="status" aria-live="polite"></p>
-      </footer>
+        <input id="packAsZip" type="checkbox" class="switch" />
+      </label>
     </main>
 
     <script type="module" src="./popup.ts"></script>

@@ -130,10 +130,14 @@ describe('dom-locator and download button placement', () => {
       ctrl.mount(anchor);
       ctrl.updateSelection(3, false);
 
-      ctrl.setExporting(true, 1, 3);
+      ctrl.setExporting(true, 0, 0);
       const btn = document.getElementById('gne-download-btn') as HTMLButtonElement;
       expect(btn.dataset.state).toBe('exporting');
-      expect(btn.textContent).toContain('1/3');
+      expect(btn.textContent?.trim()).toBe('');
+
+      ctrl.setExporting(true, 1, 3);
+      expect(btn.dataset.state).toBe('exporting');
+      expect(btn.textContent?.trim()).toBe('1/3');
       expect(btn.style.getPropertyValue('--gne-progress')).toBe('33%');
 
       // Simulate MutationObserver sync calling mount() and updateSelection() while exporting
@@ -141,10 +145,10 @@ describe('dom-locator and download button placement', () => {
       ctrl.updateSelection(3, false);
       expect(ctrl.getState()).toBe('exporting');
       expect(btn.dataset.state).toBe('exporting');
-      expect(btn.textContent).toContain('1/3');
+      expect(btn.textContent?.trim()).toBe('1/3');
     });
 
-    it('transitions through success and error feedback states and auto-resets to idle', () => {
+    it('transitions through success and error icon-only feedback states and auto-resets to idle', () => {
       vi.useFakeTimers();
       document.body.innerHTML = '';
       const panel = buildMockSourcesPanel();
@@ -155,11 +159,11 @@ describe('dom-locator and download button placement', () => {
       ctrl.mount(anchor);
       ctrl.updateSelection(2, false);
 
-      ctrl.setSuccess('已导出 2', 1500);
+      ctrl.setSuccess(1500);
       const btn = document.getElementById('gne-download-btn') as HTMLButtonElement;
       expect(ctrl.getState()).toBe('success');
       expect(btn.dataset.state).toBe('success');
-      expect(btn.textContent).toContain('已导出 2');
+      expect(btn.textContent?.trim()).toBe('');
 
       // mount() / updateSelection() during success should not overwrite the feedback
       ctrl.mount(anchor);
@@ -171,20 +175,20 @@ describe('dom-locator and download button placement', () => {
       expect(btn.dataset.state).toBe('idle');
       expect(btn.textContent).toContain('2');
 
-      ctrl.setError('失败', 2000);
+      ctrl.setError(2000);
       expect(ctrl.getState()).toBe('error');
       expect(btn.dataset.state).toBe('error');
-      expect(btn.textContent).toContain('失败');
+      expect(btn.textContent?.trim()).toBe('');
 
       vi.advanceTimersByTime(2000);
       expect(ctrl.getState()).toBe('idle');
       expect(btn.dataset.state).toBe('idle');
 
-      ctrl.showToast('已导出 2 篇文档', 'success');
+      ctrl.showToast('导出失败：网络错误', 'error');
       const toast = document.getElementById('gne-toast') as HTMLElement;
       expect(toast.dataset.visible).toBe('true');
-      expect(toast.dataset.tone).toBe('success');
-      expect(toast.textContent).toContain('已导出 2 篇文档');
+      expect(toast.dataset.tone).toBe('error');
+      expect(toast.textContent).toContain('导出失败：网络错误');
     });
   });
 });
