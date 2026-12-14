@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Gemini Notebook Exporter"
+    "message": "Notebook Exporter for NotebookLM"
   },
   "extDescription": {
     "message": "Exportez les sources sélectionnées depuis le panneau gauche de Gemini Notebook en Markdown ou ZIP."

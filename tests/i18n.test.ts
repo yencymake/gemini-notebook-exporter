@@ -48,6 +48,14 @@ describe('chrome i18n locales and fallback helper', () => {
     for (const locale of EXPECTED_LOCALES) {
       const parsed = entriesByLocale.get(locale)!;
       expect(Object.keys(parsed).sort()).toEqual(expectedKeys);
+      expect(
+        (parsed.extName?.message as string).length,
+        `${locale}.extName must fit Chrome Web Store 45-char limit`,
+      ).toBeLessThanOrEqual(45);
+      expect(
+        (parsed.extDescription?.message as string).length,
+        `${locale}.extDescription must fit Chrome Web Store 132-char limit`,
+      ).toBeLessThanOrEqual(132);
       for (const key of expectedKeys) {
         const msg = parsed[key]?.message;
         expect(typeof msg, `${locale}.${key} should be string`).toBe('string');

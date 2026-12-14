@@ -1,36 +1,72 @@
-# Gemini Notebook Exporter
+<p align="center">
+  <img src="public/icons/icon-128.png" width="72" height="72" alt="Notebook Exporter for NotebookLM icon" />
+</p>
 
-一个轻量、纯粹、不破坏原生体验的 Manifest V3 Chrome 扩展，专为 **Gemini Notebook**（`notebook.google.com` / `notebooklm.google.com`）左侧「来源」栏设计。
+<h1 align="center">Notebook Exporter for NotebookLM</h1>
 
-## 功能特性
+<p align="center">
+  Lightweight Manifest V3 Chrome extension to export selected NotebookLM / Gemini Notebook sources as clean Markdown or ZIP.
+</p>
 
-- **原生融合入口**：直接将极简下载按钮嵌入左侧「来源」栏的 `全选` 左侧空白处，复用原生多选 / 全选复选框，自动适配深色与浅色主题。
-- **单选直下 / 多选打包**：
-  - 仅勾选 1 项时，直接下载单篇 `.md` 文件。
-  - 勾选 ≥ 2 项时，默认打包下载为 `<Notebook标题>_YYYYMMDD.zip`（可在扩展弹窗中关闭打包改为逐个下载）。
-- **双引擎稳定提取**：
-  - **后台接口（主引擎）**：通过同源只读请求与被动响应缓存极速拉取勾选内容，不闪烁、不打断当前浏览。
-  - **页面模拟（兜底引擎）**：当遇到无法直接通过接口解析的条目时，自动回退到页面视图提取并转换为干净的 Markdown。
-- **纯净 Markdown 输出**：还原标题层级、加粗/斜体/行内代码、无序/有序列表、GFM 表格与代码块。
-- **极简扩展菜单**：仅保留「多选时打包为 ZIP」核心开关，点击即时生效。
-- **多语言自动适配**：内置 Chrome `i18n`（覆盖英语、简体中文、繁體中文、日本語、한국어、Português (Brasil)、Tiếng Việt、Bahasa Indonesia、हिन्दी、Español、Français、Deutsch、Italiano、Türkçe、Русский、ไทย、العربية 等 17 种语言），并配有语言无关 DOM 定位兜底，自动跟随浏览器语言。
+<p align="center">
+  <a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-## 本地开发与构建
+<p align="center">
+  <a href="https://github.com/yencymake/gemini-notebook-exporter/actions/workflows/ci.yml"><img src="https://github.com/yencymake/gemini-notebook-exporter/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/manifest-v3-4f46e5" alt="Manifest V3" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a>
+</p>
+
+---
+
+## Features
+
+- **Native Sidebar Integration**: Places a minimal download button directly beside the **Select all** control in the left Sources panel, adapting automatically to light and dark themes.
+- **Single `.md` or Batch `.zip`**:
+  - Select **1** source to download a single `.md` file immediately.
+  - Select **2 or more** sources to download `<NotebookTitle>_YYYYMMDD.zip` (can be switched to individual file downloads in the extension popup).
+- **Dual Extraction Engine**:
+  - **Primary (Same-Origin Read-Only RPC & Passive Cache)**: Fetches selected source content cleanly in the background without flickering or interrupting your active view.
+  - **Fallback (DOM View Extraction)**: Automatically falls back to page-view extraction when an item cannot be parsed directly via RPC.
+- **Clean Markdown Output**: Preserves heading hierarchy, bold/italic/inline code, ordered/unordered lists, GFM tables, and fenced code blocks.
+- **Minimal Popup**: Single-row toggle for **ZIP multiple files**, applied immediately.
+- **17 Languages Built In**: Full Chrome `i18n` localization (`ar`, `de`, `en`, `es`, `fr`, `hi`, `id`, `it`, `ja`, `ko`, `pt_BR`, `ru`, `th`, `tr`, `vi`, `zh_CN`, `zh_TW`) paired with language-agnostic DOM anchor fallback.
+
+## Privacy
+
+- **100% Local Processing**: All extraction, Markdown conversion, and ZIP packaging happen inside your browser.
+- **Zero Data Collection**: No analytics, no tracking, no external servers, and no remote code.
+- See [PRIVACY.md](PRIVACY.md) for full details.
+
+## Installation
+
+### Chrome Web Store
+*(Coming soon — store link will be added once published.)*
+
+### Load Unpacked from Release or Source
+1. Download the latest `notebook-exporter-for-notebooklm-v*.zip` from [GitHub Releases](https://github.com/yencymake/gemini-notebook-exporter/releases) and extract it, **or** build from source (`npm run build` outputs `dist/`).
+2. Open `chrome://extensions/` in Chrome and enable **Developer mode**.
+3. Click **Load unpacked** and select the extracted folder (or `dist/`).
+4. Open any notebook on `https://notebooklm.google.com/` or `https://notebook.google.com/`:
+   - Check one or more sources (or **Select all**) in the left Sources sidebar.
+   - Click the export button next to **Select all** to download.
+   - Click the extension toolbar icon anytime to toggle **ZIP multiple files**.
+
+## Development
 
 ```bash
 npm install
 npm run typecheck
 npm test
-npm run build
+npm run build   # builds unpacked extension into dist/
+npm run pack    # builds dist/ and creates release/notebook-exporter-for-notebooklm-v<version>.zip
 ```
 
-构建完成后会在项目根目录生成 `dist/` 文件夹。
+## License
 
-## 在 Chrome 中加载使用
+[MIT](LICENSE) © 2026 yencymake
 
-1. 打开 Chrome 地址栏输入 `chrome://extensions/`，开启右上角 **开发者模式**。
-2. 点击 **加载已解压的扩展程序**，选择本项目的 `dist/` 目录。
-3. 打开任意 `https://notebook.google.com/` 或 `https://notebooklm.google.com/` 笔记本页面：
-   - 勾选左侧「来源」中的任意条目或点击 `全选`。
-   - 点击 `全选` 左侧新增的下载按钮即可导出。
-   - 点击浏览器工具栏扩展图标，可随时开关「多选时打包为 ZIP」。
+---
+
+> **Disclaimer**: Unofficial open-source tool. Not affiliated with, endorsed by, or sponsored by Google, Gemini, or NotebookLM.

@@ -1,12 +1,22 @@
 {
   "name": "gemini-notebook-exporter",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Lightweight MV3 Chrome extension to export selected Gemini Notebook sources as Markdown or ZIP.",
+  "license": "MIT",
+  "description": "Lightweight MV3 Chrome extension to export selected NotebookLM / Gemini Notebook sources as Markdown or ZIP.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yencymake/gemini-notebook-exporter.git"
+  },
+  "homepage": "https://github.com/yencymake/gemini-notebook-exporter#readme",
+  "bugs": {
+    "url": "https://github.com/yencymake/gemini-notebook-exporter/issues"
+  },
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --watch",
+    "pack": "node scripts/pack.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
