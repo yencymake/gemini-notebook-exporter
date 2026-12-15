@@ -1,6 +1,10 @@
 # Privacy Policy — Notebook Exporter for NotebookLM
 
-*Last updated: 2026-12-14*
+<p>
+  <a href="PRIVACY.md">English</a> | <a href="PRIVACY.zh-CN.md">简体中文</a>
+</p>
+
+*Last updated: 2026-12-15*
 
 **Notebook Exporter for NotebookLM** is an open-source Chrome extension designed to export user-selected sources from `https://notebook.google.com/` and `https://notebooklm.google.com/` into local Markdown (`.md`) or `.zip` files.
 
@@ -27,13 +31,3 @@ You can uninstall the extension or clear its stored preferences at any time via 
 
 If you have any questions about this privacy policy, please open an issue at:
 https://github.com/yencymake/gemini-notebook-exporter/issues
-
----
-
-## 隐私政策简明摘要（中文）
-
-- **零数据收集与零外传**：本扩展不收集、不上传、不出售任何用户数据，不包含任何统计分析、广告追踪或远程加载代码。
-- **完全本地处理**：所有勾选来源的内容提取、Markdown 转换与 ZIP 打包均在你的浏览器本地完成，并直接触发本地文件下载。
-- **最小权限说明**：
-  - `storage` 权限仅用于保存扩展本地设置（如「多选时打包为 ZIP」开关），绝不保存任何笔记或来源正文。
-  - 仅在 `notebook.google.com` 与 `notebooklm.google.com` 页面运行，且仅在用户主动点击导出按钮时执行同源只读提取。

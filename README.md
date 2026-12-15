@@ -20,6 +20,10 @@
 
 ---
 
+<p align="center">
+  <img src="assets/store/screenshot-1-sidebar-export.png" alt="Notebook Exporter for NotebookLM sidebar preview" width="840" />
+</p>
+
 ## Features
 
 - **Native Sidebar Integration**: Places a minimal download button directly beside the **Select all** control in the left Sources panel, adapting automatically to light and dark themes.

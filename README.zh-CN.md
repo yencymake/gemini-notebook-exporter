@@ -20,6 +20,10 @@
 
 ---
 
+<p align="center">
+  <img src="assets/store/screenshot-1-sidebar-export.png" alt="Notebook Exporter for NotebookLM 侧边栏导出预览" width="840" />
+</p>
+
 ## 功能特性
 
 - **原生融合入口**：直接将极简下载按钮嵌入左侧「来源」栏的 `全选` 左侧空白处，复用原生多选 / 全选复选框，自动适配深色与浅色主题。
@@ -37,7 +41,7 @@
 
 - **100% 本地处理**：所有内容提取、Markdown 转换与 ZIP 打包均在你的浏览器本地完成。
 - **零数据收集**：无埋点、无遥测、无广告，不向任何外部服务器发送笔记或个人信息，不使用远程加载代码。
-- 详情请见 [PRIVACY.md](PRIVACY.md)。
+- 详情请见 [PRIVACY.zh-CN.md](PRIVACY.zh-CN.md)（英文原版：[PRIVACY.md](PRIVACY.md)）。
 
 ## 安装与使用
 
