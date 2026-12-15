@@ -5,7 +5,7 @@
 <h1 align="center">Markdown Exporter for Gemini Notebook</h1>
 
 <p align="center">
-  Lightweight Manifest V3 Chrome extension to export selected Gemini Notebook (formerly NotebookLM) sources as clean Markdown or ZIP.
+  A lightweight Chrome extension to export selected sources from Gemini Notebook (formerly NotebookLM) as clean Markdown or ZIP.
 </p>
 
 <p align="center">
@@ -26,45 +26,31 @@
 
 ## Features
 
-- **Native Sidebar Integration**: Places a minimal download button directly beside the **Select all** control in the left Sources panel, adapting automatically to light and dark themes.
-- **Single `.md` or Batch `.zip`**:
-  - Select **1** source to download a single `.md` file immediately.
-  - Select **2 or more** sources to download `<NotebookTitle>_YYYYMMDD.zip` (can be switched to individual file downloads in the extension popup).
-- **Dual Extraction Engine**:
-  - **Primary (Same-Origin Read-Only RPC & Passive Cache)**: Fetches selected source content cleanly in the background without flickering or interrupting your active view.
-  - **Fallback (DOM View Extraction)**: Automatically falls back to page-view extraction when an item cannot be parsed directly via RPC.
-- **Clean Markdown Output**: Preserves heading hierarchy, bold/italic/inline code, ordered/unordered lists, GFM tables, and fenced code blocks.
-- **Minimal Popup**: Single-row toggle for **ZIP multiple files**, applied immediately.
-- **17 Languages Built In**: Full Chrome `i18n` localization (`ar`, `de`, `en`, `es`, `fr`, `hi`, `id`, `it`, `ja`, `ko`, `pt_BR`, `ru`, `th`, `tr`, `vi`, `zh_CN`, `zh_TW`) paired with language-agnostic DOM anchor fallback.
+- **Native Sidebar Button**: Embeds a minimal download button right beside **Select all** in the left Sources panel, matching both light and dark themes.
+- **Single `.md` or Batch `.zip`**: Check 1 source to download a single `.md` file, or 2+ sources to download `<NotebookTitle>_YYYYMMDD.zip` (with a popup toggle for individual downloads).
+- **Fast, Silent Export**: Extracts selected sources in the background without switching views or interrupting your reading.
+- **Clean Markdown**: Preserves headings, bold/italic, inline code, lists, GFM tables, and fenced code blocks.
 
 ## Privacy
 
 - **100% Local Processing**: All extraction, Markdown conversion, and ZIP packaging happen inside your browser.
-- **Zero Data Collection**: No analytics, no tracking, no external servers, and no remote code.
-- See [PRIVACY.md](PRIVACY.md) for full details.
+- **Zero Data Collection**: No analytics, no tracking, and no data ever leaves your browser. See [PRIVACY.md](PRIVACY.md).
 
 ## Installation
 
 ### Chrome Web Store
-*(Coming soon — store link will be added once published.)*
+*(Pending review — link will be added once published.)*
 
-### Load Unpacked from Release or Source
-1. Download the latest `markdown-exporter-for-gemini-notebook-v*.zip` from [GitHub Releases](https://github.com/yencymake/gemini-notebook-exporter/releases) and extract it, **or** build from source (`npm run build` outputs `dist/`).
-2. Open `chrome://extensions/` in Chrome and enable **Developer mode**.
-3. Click **Load unpacked** and select the extracted folder (or `dist/`).
-4. Open any notebook on `https://notebook.google.com/` (or `https://notebooklm.google.com/`):
-   - Check one or more sources (or **Select all**) in the left Sources sidebar.
-   - Click the export button next to **Select all** to download.
-   - Click the extension toolbar icon anytime to toggle **ZIP multiple files**.
+### Load Unpacked from Release
+1. Download `markdown-exporter-for-gemini-notebook-v*.zip` from [GitHub Releases](https://github.com/yencymake/gemini-notebook-exporter/releases) and extract it.
+2. Open `chrome://extensions/` in Chrome, enable **Developer mode**, click **Load unpacked**, and select the extracted folder.
+3. Open a notebook on `https://notebook.google.com/` (or `https://notebooklm.google.com/`), select sources in the left sidebar, and click the download button next to **Select all**.
 
-## Development
+### Build from Source
 
 ```bash
 npm install
-npm run typecheck
-npm test
-npm run build   # builds unpacked extension into dist/
-npm run pack    # builds dist/ and creates release/markdown-exporter-for-gemini-notebook-v<version>.zip
+npm run build   # outputs dist/
 ```
 
 ## License

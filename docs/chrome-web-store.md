@@ -24,9 +24,8 @@ Markdown Exporter for Gemini Notebook lets you cleanly export selected sources f
 Key Features:
 • Native Sidebar Button: Integrates a minimal download button right next to "Select all", matching both light and dark themes.
 • Single or Batch Export: Check 1 source to download a single .md file, or check 2+ sources to download a dated .zip archive (toggleable to individual downloads in the popup).
-• Dual Extraction Engine: Uses fast, read-only same-origin retrieval with automatic page-view fallback when needed—no flashing tabs or interrupted reading.
+• Fast, Silent Export: Extracts selected sources in the background without switching views or interrupting your reading.
 • Clean Markdown Output: Preserves headings, bold/italic/inline code, nested lists, GFM tables, and fenced code blocks.
-• 17 Languages Supported: Follows your browser language automatically.
 
 Privacy First:
 • 100% local processing inside your browser.
