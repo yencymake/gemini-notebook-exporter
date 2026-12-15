@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="public/icons/icon-128.png" width="72" height="72" alt="Notebook Exporter for NotebookLM icon" />
+  <img src="public/icons/icon-128.png" width="72" height="72" alt="Markdown Exporter for Gemini Notebook icon" />
 </p>
 
-<h1 align="center">Notebook Exporter for NotebookLM</h1>
+<h1 align="center">Markdown Exporter for Gemini Notebook</h1>
 
 <p align="center">
-  Lightweight Manifest V3 Chrome extension to export selected NotebookLM / Gemini Notebook sources as clean Markdown or ZIP.
+  Lightweight Manifest V3 Chrome extension to export selected Gemini Notebook (formerly NotebookLM) sources as clean Markdown or ZIP.
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 ---
 
 <p align="center">
-  <img src="assets/store/screenshot-1-sidebar-export.png" alt="Notebook Exporter for NotebookLM sidebar preview" width="840" />
+  <img src="assets/store/screenshot-1-sidebar-export.png" alt="Markdown Exporter for Gemini Notebook sidebar preview" width="840" />
 </p>
 
 ## Features
@@ -49,10 +49,10 @@
 *(Coming soon — store link will be added once published.)*
 
 ### Load Unpacked from Release or Source
-1. Download the latest `notebook-exporter-for-notebooklm-v*.zip` from [GitHub Releases](https://github.com/yencymake/gemini-notebook-exporter/releases) and extract it, **or** build from source (`npm run build` outputs `dist/`).
+1. Download the latest `markdown-exporter-for-gemini-notebook-v*.zip` from [GitHub Releases](https://github.com/yencymake/gemini-notebook-exporter/releases) and extract it, **or** build from source (`npm run build` outputs `dist/`).
 2. Open `chrome://extensions/` in Chrome and enable **Developer mode**.
 3. Click **Load unpacked** and select the extracted folder (or `dist/`).
-4. Open any notebook on `https://notebooklm.google.com/` or `https://notebook.google.com/`:
+4. Open any notebook on `https://notebook.google.com/` (or `https://notebooklm.google.com/`):
    - Check one or more sources (or **Select all**) in the left Sources sidebar.
    - Click the export button next to **Select all** to download.
    - Click the extension toolbar icon anytime to toggle **ZIP multiple files**.
@@ -64,7 +64,7 @@ npm install
 npm run typecheck
 npm test
 npm run build   # builds unpacked extension into dist/
-npm run pack    # builds dist/ and creates release/notebook-exporter-for-notebooklm-v<version>.zip
+npm run pack    # builds dist/ and creates release/markdown-exporter-for-gemini-notebook-v<version>.zip
 ```
 
 ## License
@@ -73,4 +73,4 @@ npm run pack    # builds dist/ and creates release/notebook-exporter-for-noteboo
 
 ---
 
-> **Disclaimer**: Unofficial open-source tool. Not affiliated with, endorsed by, or sponsored by Google, Gemini, or NotebookLM.
+> **Disclaimer**: Unofficial open-source tool. Not affiliated with, endorsed by, or sponsored by Google, Gemini, or Gemini Notebook (formerly NotebookLM).

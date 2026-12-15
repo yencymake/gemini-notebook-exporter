@@ -105,7 +105,7 @@ async function main() {
   }
 
   mkdirSync(releaseDir, { recursive: true });
-  const zipFilename = `notebook-exporter-for-notebooklm-v${version}.zip`;
+  const zipFilename = `markdown-exporter-for-gemini-notebook-v${version}.zip`;
   const zipPath = resolve(releaseDir, zipFilename);
 
   const buffer = await zip.generateAsync({

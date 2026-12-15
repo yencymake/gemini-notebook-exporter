@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="public/icons/icon-128.png" width="72" height="72" alt="Notebook Exporter for NotebookLM 图标" />
+  <img src="public/icons/icon-128.png" width="72" height="72" alt="Markdown Exporter for Gemini Notebook 图标" />
 </p>
 
-<h1 align="center">Notebook Exporter for NotebookLM</h1>
+<h1 align="center">Markdown Exporter for Gemini Notebook</h1>
 
 <p align="center">
-  一个轻量、纯粹、不破坏原生体验的 Manifest V3 Chrome 扩展，专为 NotebookLM / Gemini Notebook（<code>notebooklm.google.com</code> / <code>notebook.google.com</code>）左侧「来源」栏设计。
+  一个轻量、纯粹、不破坏原生体验的 Manifest V3 Chrome 扩展，专为 Gemini Notebook（原 NotebookLM，<code>notebook.google.com</code> / <code>notebooklm.google.com</code>）左侧「来源」栏设计。
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 ---
 
 <p align="center">
-  <img src="assets/store/screenshot-1-sidebar-export.png" alt="Notebook Exporter for NotebookLM 侧边栏导出预览" width="840" />
+  <img src="assets/store/screenshot-1-sidebar-export.png" alt="Markdown Exporter for Gemini Notebook 侧边栏导出预览" width="840" />
 </p>
 
 ## 功能特性
@@ -49,10 +49,10 @@
 *（即将上线，过审后将在此补充商店链接。）*
 
 ### 从 Release 或源码加载
-1. 前往 [GitHub Releases](https://github.com/yencymake/gemini-notebook-exporter/releases) 下载 `notebook-exporter-for-notebooklm-v*.zip` 并解压，**或**本地运行 `npm run build` 生成 `dist/` 目录。
+1. 前往 [GitHub Releases](https://github.com/yencymake/gemini-notebook-exporter/releases) 下载 `markdown-exporter-for-gemini-notebook-v*.zip` 并解压，**或**本地运行 `npm run build` 生成 `dist/` 目录。
 2. 在 Chrome 地址栏输入 `chrome://extensions/`，开启右上角 **开发者模式**。
 3. 点击 **加载已解压的扩展程序**，选择解压后的目录（或本项目的 `dist/` 目录）。
-4. 打开任意 `https://notebooklm.google.com/` 或 `https://notebook.google.com/` 笔记本页面：
+4. 打开任意 `https://notebook.google.com/`（或 `https://notebooklm.google.com/`）笔记本页面：
    - 勾选左侧「来源」中的任意条目或点击 `全选`。
    - 点击 `全选` 左侧新增的下载按钮即可导出。
    - 点击浏览器工具栏扩展图标，可随时开关「多选打包 ZIP」。
@@ -64,7 +64,7 @@ npm install
 npm run typecheck
 npm test
 npm run build   # 构建未打包扩展到 dist/
-npm run pack    # 构建并校验输出 Chrome 商店发布包 release/notebook-exporter-for-notebooklm-v<version>.zip
+npm run pack    # 构建并校验输出 Chrome 商店发布包 release/markdown-exporter-for-gemini-notebook-v<version>.zip
 ```
 
 ## 开源协议
@@ -73,4 +73,4 @@ npm run pack    # 构建并校验输出 Chrome 商店发布包 release/notebook-
 
 ---
 
-> **免责声明**：本项目为非官方开源工具，与 Google、Gemini 或 NotebookLM 无任何关联、授权或赞助关系。
+> **免责声明**：本项目为非官方开源工具，与 Google、Gemini 或 Gemini Notebook（原 NotebookLM）无任何关联、授权或赞助关系。

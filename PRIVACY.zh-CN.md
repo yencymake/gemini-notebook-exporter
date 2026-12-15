@@ -1,4 +1,4 @@
-# 隐私政策 — Notebook Exporter for NotebookLM
+# 隐私政策 — Markdown Exporter for Gemini Notebook
 
 <p>
   <a href="PRIVACY.md">English</a> | <a href="PRIVACY.zh-CN.md">简体中文</a>
@@ -6,7 +6,7 @@
 
 *最后更新：2026-12-15*
 
-**Notebook Exporter for NotebookLM** 是一款开源 Chrome 扩展，用于将 `https://notebook.google.com/` 与 `https://notebooklm.google.com/` 页面中由用户主动勾选的来源导出为本地 Markdown（`.md`）或 `.zip` 文件。
+**Markdown Exporter for Gemini Notebook** 是一款开源 Chrome 扩展，用于将 `https://notebook.google.com/` 与 `https://notebooklm.google.com/` 页面中由用户主动勾选的来源导出为本地 Markdown（`.md`）或 `.zip` 文件。
 
 ## 1. 数据收集与传输
 

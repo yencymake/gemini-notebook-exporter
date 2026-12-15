@@ -4,22 +4,22 @@
   <a href="chrome-web-store.md">English</a> | <a href="chrome-web-store.zh-CN.md">简体中文</a>
 </p>
 
-This guide provides ready-to-paste English copy, compliance justifications, visual asset references, and upload steps for submitting **Notebook Exporter for NotebookLM** to the Chrome Web Store Developer Dashboard.
+This guide provides ready-to-paste English copy, compliance justifications, visual asset references, and upload steps for submitting **Markdown Exporter for Gemini Notebook** to the Chrome Web Store Developer Dashboard.
 
 ---
 
 ## 1. Store Listing (English — Primary)
 
 - **Name** (`extName`, ≤ 45 chars):
-  `Notebook Exporter for NotebookLM`
+  `Markdown Exporter for Gemini Notebook`
 - **Summary** (`extDescription`, ≤ 132 chars):
-  `Export selected NotebookLM / Gemini Notebook sources from the left sidebar to Markdown or ZIP.`
-- **Category**: `Productivity`
+  `Export selected Gemini Notebook (NotebookLM) sources from the left sidebar to Markdown or ZIP.`
+- **Category**: `Workflow & Planning` (or `Tools`)
 - **Language**: Select all 17 supported locales matching `public/_locales/`.
 - **Detailed Description**:
 
 ```text
-Notebook Exporter for NotebookLM lets you cleanly export selected sources from the left "Sources" sidebar on notebooklm.google.com and notebook.google.com into standard Markdown (.md) or a bundled ZIP archive.
+Markdown Exporter for Gemini Notebook lets you cleanly export selected sources from the left "Sources" sidebar on Gemini Notebook (formerly NotebookLM — notebook.google.com and notebooklm.google.com) into standard Markdown (.md) or a bundled ZIP archive.
 
 Key Features:
 • Native Sidebar Button: Integrates a minimal download button right next to "Select all", matching both light and dark themes.
@@ -34,8 +34,14 @@ Privacy First:
 
 Source code & issues: https://github.com/yencymake/gemini-notebook-exporter
 
-Disclaimer: This is an unofficial open-source extension and is not affiliated with, endorsed by, or sponsored by Google or NotebookLM.
+Disclaimer: This is an unofficial open-source extension and is not affiliated with, endorsed by, or sponsored by Google, Gemini, or Gemini Notebook (formerly NotebookLM).
 ```
+
+- **Additional Store Fields**:
+  - **Official URL**: *(Leave blank unless you own a Search Console–verified domain)*
+  - **Homepage URL**: `https://github.com/yencymake/gemini-notebook-exporter`
+  - **Support URL**: `https://github.com/yencymake/gemini-notebook-exporter/issues`
+  - **Mature content**: Unchecked
 
 *(For optional Simplified Chinese store listing copy, see [chrome-web-store.zh-CN.md](chrome-web-store.zh-CN.md).)*
 
@@ -46,7 +52,7 @@ Disclaimer: This is an unofficial open-source extension and is not affiliated wi
 - **Single Purpose Description**:
 
 ```text
-Export user-selected sources from the NotebookLM / Gemini Notebook sidebar to local Markdown (.md) or ZIP files.
+Export user-selected sources from the Gemini Notebook (formerly NotebookLM) sidebar to local Markdown (.md) or ZIP files.
 ```
 
 - **`storage` Permission Justification**:
@@ -62,26 +68,28 @@ The extension runs exclusively on notebook.google.com and notebooklm.google.com.
 ```
 
 - **Remote Code**: Select **`No, I am not using Remote code`** (all code and dependencies are bundled locally by Vite inside `dist/`).
-- **Data Usage Certification**: Certify that the extension **does not collect or use user data**.
-- **Privacy Policy URL** (active once the GitHub repository is Public):
+- **Data Usage**:
+  - Leave all 9 top data-type checkboxes **unchecked** (everything is processed locally in the browser and never transmitted).
+  - Check all 3 compliance certification statements at the bottom.
+- **Privacy Policy URL**:
   `https://github.com/yencymake/gemini-notebook-exporter/blob/main/PRIVACY.md`
 
 ---
 
 ## 3. Visual Assets & Upload Checklist
 
-All store images are pre-generated in **RGB PNG (no alpha channel)** under `assets/store/` (and can be regenerated anytime via `npm run assets:store`):
+All store images are pre-generated in **24-bit RGB PNG (no alpha channel)** under `assets/store/` (and can be regenerated anytime via `npm run assets:store`):
 
 | Slot | Dimensions | File | Notes |
 | --- | --- | --- | --- |
 | Store Icon | `128×128` | [`public/icons/icon-128.png`](../public/icons/icon-128.png) | Bundled inside the release ZIP |
-| Screenshot 1 | `1280×800` | [`assets/store/screenshot-1-sidebar-export.png`](../assets/store/screenshot-1-sidebar-export.png) | Light theme sidebar integration |
+| Screenshot 1 | `1280×800` | [`assets/store/screenshot-1-sidebar-export.png`](../assets/store/screenshot-1-sidebar-export.png) | Light 3-pane workspace & sidebar button |
 | Screenshot 2 | `1280×800` | [`assets/store/screenshot-2-markdown-zip.png`](../assets/store/screenshot-2-markdown-zip.png) | Markdown output & ZIP archive |
 | Screenshot 3 | `1280×800` | [`assets/store/screenshot-3-dark-popup.png`](../assets/store/screenshot-3-dark-popup.png) | Dark mode, popup & privacy highlights |
-| Small Promo Tile | `440×280` | [`assets/store/promo-small-440x280.png`](../assets/store/promo-small-440x280.png) | Store search & grid card |
-| Marquee Promo Tile | `1400×560` | [`assets/store/promo-marquee-1400x560.png`](../assets/store/promo-marquee-1400x560.png) | Optional featured banner |
+| Small Promo Tile | `440×280` | [`assets/store/promo-small-440x280.png`](../assets/store/promo-small-440x280.png) | Upload to Small promo tile slot only |
+| Marquee Promo Tile | `1400×560` | [`assets/store/promo-marquee-1400x560.png`](../assets/store/promo-marquee-1400x560.png) | Upload to Marquee promo tile slot only |
 
 ### Upload Steps
-1. Run `npm run pack` to build and verify `release/notebook-exporter-for-notebooklm-v1.0.0.zip` (`manifest.json` sits at the ZIP root).
+1. Run `npm run pack` to build and verify `release/markdown-exporter-for-gemini-notebook-v1.0.0.zip` (`manifest.json` sits at the ZIP root).
 2. Upload the ZIP in **Chrome Web Store Developer Dashboard → Package**.
-3. Fill out **Store listing** and **Privacy practices** using Sections 1–2 above, upload the assets from Section 3, and submit for review.
+3. Fill out **Store listing** and **Privacy practices** using Sections 1–2 above, upload each asset into its matching slot from Section 3, and submit for review.

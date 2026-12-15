@@ -100,7 +100,7 @@ function buildScreenshot1({ icon48 }) {
 
     <!-- Header -->
     <div style="text-align:center;position:relative;z-index:1;">
-      <h1 style="font-size:34px;font-weight:750;letter-spacing:-0.025em;color:#0f172a;line-height:1.18;">Export Notebook Sources in One Click</h1>
+      <h1 style="font-size:34px;font-weight:750;letter-spacing:-0.025em;color:#0f172a;line-height:1.18;">Export Gemini Notebook Sources in One Click</h1>
       <p style="margin-top:6px;font-size:16px;color:#475569;font-weight:450;">Native download button embedded right beside &ldquo;Select all&rdquo; inside the 3-pane workspace</p>
     </div>
 
@@ -115,7 +115,7 @@ function buildScreenshot1({ icon48 }) {
         </div>
         <div style="flex:1;max-width:520px;height:26px;background:#ffffff;border:1px solid #dadce0;border-radius:999px;display:flex;align-items:center;padding:0 12px;gap:7px;font-size:12px;color:#475569;">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span>notebooklm.google.com/notebook/ai-research-notes</span>
+          <span>notebook.google.com/notebook/ai-research-notes</span>
         </div>
         <div style="display:flex;align-items:center;gap:9px;">
           <div style="width:26px;height:26px;border-radius:7px;background:rgba(79,70,229,0.12);border:1px solid rgba(79,70,229,0.32);display:flex;align-items:center;justify-content:center;">
@@ -445,7 +445,7 @@ function buildScreenshot3({ icon48 }) {
         <div style="background:#18191c;border:1px solid #33363d;border-radius:16px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.42);display:flex;flex-direction:column;align-items:flex-end;gap:14px;">
           <div style="width:100%;height:42px;background:#202124;border:1px solid #3c4043;border-radius:10px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
             <div style="flex:1;height:26px;background:#2b2d30;border-radius:999px;padding:0 12px;display:flex;align-items:center;font-size:12px;color:#9aa0a6;">
-              notebooklm.google.com
+              notebook.google.com
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
               <div style="width:28px;height:28px;border-radius:7px;background:rgba(99,102,241,0.22);border:1px solid rgba(129,140,248,0.55);display:flex;align-items:center;justify-content:center;">
@@ -497,8 +497,8 @@ function buildPromoSmall({ icon128 }) {
     <div style="display:flex;align-items:center;gap:18px;position:relative;z-index:1;">
       <img src="${icon128}" width="72" height="72" style="border-radius:16px;box-shadow:0 12px 28px rgba(0,0,0,0.38);flex-shrink:0;display:block;" />
       <div>
-        <div style="font-size:24px;font-weight:780;letter-spacing:-0.02em;line-height:1.15;color:#ffffff;">Notebook Exporter</div>
-        <div style="font-size:17px;font-weight:600;color:#c7d2fe;margin-top:4px;">for NotebookLM</div>
+        <div style="font-size:23px;font-weight:780;letter-spacing:-0.02em;line-height:1.15;color:#ffffff;">Markdown Exporter</div>
+        <div style="font-size:16.5px;font-weight:600;color:#c7d2fe;margin-top:4px;">for Gemini Notebook</div>
       </div>
     </div>
 
@@ -522,7 +522,7 @@ function buildPromoMarquee({ icon128 }) {
     <div style="width:560px;display:flex;flex-direction:column;gap:22px;position:relative;z-index:1;">
       <img src="${icon128}" width="76" height="76" style="border-radius:18px;box-shadow:0 16px 36px rgba(0,0,0,0.42);display:block;" />
       <div>
-        <h1 style="font-size:44px;font-weight:800;letter-spacing:-0.025em;line-height:1.12;color:#ffffff;">Notebook Exporter<br/>for NotebookLM</h1>
+        <h1 style="font-size:42px;font-weight:800;letter-spacing:-0.025em;line-height:1.12;color:#ffffff;">Markdown Exporter<br/>for Gemini Notebook</h1>
         <p style="margin-top:14px;font-size:19px;line-height:1.5;color:#cbd5e1;">Export selected sources from the left sidebar directly to clean Markdown or a bundled ZIP archive.</p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;">

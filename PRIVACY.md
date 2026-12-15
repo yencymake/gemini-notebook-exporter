@@ -1,4 +1,4 @@
-# Privacy Policy — Notebook Exporter for NotebookLM
+# Privacy Policy — Markdown Exporter for Gemini Notebook
 
 <p>
   <a href="PRIVACY.md">English</a> | <a href="PRIVACY.zh-CN.md">简体中文</a>
@@ -6,7 +6,7 @@
 
 *Last updated: 2026-12-15*
 
-**Notebook Exporter for NotebookLM** is an open-source Chrome extension designed to export user-selected sources from `https://notebook.google.com/` and `https://notebooklm.google.com/` into local Markdown (`.md`) or `.zip` files.
+**Markdown Exporter for Gemini Notebook** is an open-source Chrome extension designed to export user-selected sources from `https://notebook.google.com/` and `https://notebooklm.google.com/` into local Markdown (`.md`) or `.zip` files.
 
 ## 1. Data Collection & Transmission
 
@@ -21,7 +21,7 @@
 - **`storage` permission**: Used exclusively to save your local extension preference (`gne_export_settings`, such as whether multiple exported files are packaged into a `.zip`) via `chrome.storage` (`sync`, falling back to `local`). No notebook titles, source titles, or source contents are ever stored in extension storage.
 - **Host access (`https://notebook.google.com/*`, `https://notebooklm.google.com/*`)**:
   - **Content script (`ISOLATED` world)**: Injects the native-style export button next to the "Select all" checkbox in the Sources sidebar and converts selected content to Markdown/ZIP when you click export.
-  - **Page bridge (`MAIN` world)**: Passively observes same-origin Notebook responses in memory and performs read-only same-origin requests only when you trigger an export, strictly to retrieve the text of the sources you selected without flickering the UI. Requests and responses stay strictly between your browser and Google's Notebook domain.
+  - **Page bridge (`MAIN` world)**: Passively observes same-origin Gemini Notebook responses in memory and performs read-only same-origin requests only when you trigger an export, strictly to retrieve the text of the sources you selected without flickering the UI. Requests and responses stay strictly between your browser and Google's Notebook domain.
 
 ## 3. User Control
 
