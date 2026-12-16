@@ -13,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="https://chromewebstore.google.com/detail/markdown-exporter-for-gem/dkopiibjbokafdpniegjnjnhillcmaom"><img src="https://img.shields.io/badge/Chrome%20Web%20Store-Install-4285F4?logo=googlechrome&logoColor=white" alt="Chrome Web Store" /></a>
   <a href="https://github.com/yencymake/gemini-notebook-exporter/actions/workflows/ci.yml"><img src="https://github.com/yencymake/gemini-notebook-exporter/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/manifest-v3-4f46e5" alt="Manifest V3" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a>
@@ -39,7 +40,7 @@
 ## Installation
 
 ### Chrome Web Store
-*(Pending review — link will be added once published.)*
+Install directly from the [Chrome Web Store](https://chromewebstore.google.com/detail/markdown-exporter-for-gem/dkopiibjbokafdpniegjnjnhillcmaom).
 
 ### Load Unpacked from Release
 1. Download `markdown-exporter-for-gemini-notebook-v*.zip` from [GitHub Releases](https://github.com/yencymake/gemini-notebook-exporter/releases) and extract it.

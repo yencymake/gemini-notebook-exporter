@@ -13,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="https://chromewebstore.google.com/detail/markdown-exporter-for-gem/dkopiibjbokafdpniegjnjnhillcmaom"><img src="https://img.shields.io/badge/Chrome%20Web%20Store-Install-4285F4?logo=googlechrome&logoColor=white" alt="Chrome Web Store" /></a>
   <a href="https://github.com/yencymake/gemini-notebook-exporter/actions/workflows/ci.yml"><img src="https://github.com/yencymake/gemini-notebook-exporter/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/manifest-v3-4f46e5" alt="Manifest V3" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a>
@@ -39,7 +40,7 @@
 ## 安装与使用
 
 ### Chrome 应用商店
-*（审核中，上线后将在此补充商店链接。）*
+直接前往 [Chrome 应用商店](https://chromewebstore.google.com/detail/markdown-exporter-for-gem/dkopiibjbokafdpniegjnjnhillcmaom) 一键安装。
 
 ### 从 Release 手动安装
 1. 前往 [GitHub Releases](https://github.com/yencymake/gemini-notebook-exporter/releases) 下载 `markdown-exporter-for-gemini-notebook-v*.zip` 并解压。
