@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   extractCleanTitle,
+  findGroupExpandToggle,
   findSelectAllAnchor,
   getSelectionState,
 } from '../src/content/dom-locator';
@@ -67,11 +68,138 @@ describe('dom-locator and download button placement', () => {
       rawText: 'Gemini 的对话 (4 条)',
       isGroupHeader: true,
       groupCount: 4,
+      isExpanded: false,
     });
+    expect(selection.selectedCount).toBe(4);
+    expect(selection.visibleSourceTitles).toEqual(['产品需求文档.pdf']);
+    expect(selection.uncheckedCollapsedGroupCount).toBe(0);
 
-    ctrl.updateSelection(selection.checkedItems.length, selection.selectAllChecked);
+    ctrl.updateSelection(selection.selectedCount, selection.selectAllChecked);
     expect(btn.disabled).toBe(false);
-    expect(btn.textContent).toContain('1');
+    expect(btn.textContent).toContain('4');
+  });
+
+  it('counts collapsed and expanded groups accurately without double-counting', () => {
+    // 1. Collapsed group + checked regular source + unchecked collapsed group
+    document.body.innerHTML = `
+      <aside class="source-panel">
+        <div class="toolbar-row">
+          <span>全选</span>
+          <mat-checkbox><input type="checkbox" /></mat-checkbox>
+        </div>
+        <div class="sources-list">
+          <div class="single-source-container">
+            <mat-icon>auto_awesome</mat-icon>
+            <span class="source-title">Gemini 的对话 (3 条)</span>
+            <mat-icon>arrow_drop_down</mat-icon>
+            <mat-checkbox class="mat-mdc-checkbox-checked"><input type="checkbox" checked /></mat-checkbox>
+          </div>
+          <div class="single-source-container">
+            <mat-icon>folder</mat-icon>
+            <span class="source-title">其他分组 (2 条)</span>
+            <mat-icon>expand_more</mat-icon>
+            <mat-checkbox><input type="checkbox" /></mat-checkbox>
+          </div>
+          <div class="single-source-container">
+            <span class="source-title">设计稿.md</span>
+            <mat-checkbox class="mat-mdc-checkbox-checked"><input type="checkbox" checked /></mat-checkbox>
+          </div>
+        </div>
+      </aside>
+    `;
+    const collapsedState = getSelectionState(document);
+    expect(collapsedState.selectedCount).toBe(4);
+    expect(collapsedState.uncheckedCollapsedGroupCount).toBe(1);
+    expect(collapsedState.visibleSourceTitles).toEqual(['设计稿.md']);
+
+    // 2. Expanded group (aria-expanded="true") with all 4 child items checked -> 4, not 5
+    document.body.innerHTML = `
+      <aside class="source-panel">
+        <div class="toolbar-row">
+          <span>全选</span>
+          <mat-checkbox><input type="checkbox" /></mat-checkbox>
+        </div>
+        <div class="sources-list">
+          <div class="single-source-container" aria-expanded="true">
+            <span class="source-title">Gemini 的对话 (4 条)</span>
+            <mat-icon>expand_less</mat-icon>
+            <mat-checkbox class="mat-mdc-checkbox-checked"><input type="checkbox" checked /></mat-checkbox>
+          </div>
+          <div class="single-source-container"><span class="source-title">对话 1</span><mat-checkbox checked><input type="checkbox" checked /></mat-checkbox></div>
+          <div class="single-source-container"><span class="source-title">对话 2</span><mat-checkbox checked><input type="checkbox" checked /></mat-checkbox></div>
+          <div class="single-source-container"><span class="source-title">对话 3</span><mat-checkbox checked><input type="checkbox" checked /></mat-checkbox></div>
+          <div class="single-source-container"><span class="source-title">对话 4</span><mat-checkbox checked><input type="checkbox" checked /></mat-checkbox></div>
+        </div>
+      </aside>
+    `;
+    const ariaExpandedState = getSelectionState(document);
+    expect(ariaExpandedState.checkedItems[0].isExpanded).toBe(true);
+    expect(ariaExpandedState.selectedCount).toBe(4);
+
+    // 3. Expanded group via .mat-expanded ancestor
+    document.body.innerHTML = `
+      <aside class="source-panel">
+        <div class="toolbar-row">
+          <span>全选</span>
+          <mat-checkbox><input type="checkbox" /></mat-checkbox>
+        </div>
+        <mat-expansion-panel class="mat-expanded">
+          <div class="single-source-container">
+            <span class="source-title">Gemini 的对话 (2 条)</span>
+            <mat-checkbox checked><input type="checkbox" checked /></mat-checkbox>
+          </div>
+          <div class="single-source-container"><span class="source-title">对话 A</span><mat-checkbox checked><input type="checkbox" checked /></mat-checkbox></div>
+          <div class="single-source-container"><span class="source-title">对话 B</span><mat-checkbox checked><input type="checkbox" checked /></mat-checkbox></div>
+        </mat-expansion-panel>
+      </aside>
+    `;
+    const matExpandedState = getSelectionState(document);
+    expect(matExpandedState.checkedItems[0].isExpanded).toBe(true);
+    expect(matExpandedState.selectedCount).toBe(2);
+
+    // 4. Expanded group via expand_less icon only
+    document.body.innerHTML = `
+      <aside class="source-panel">
+        <div class="toolbar-row">
+          <span>全选</span>
+          <mat-checkbox><input type="checkbox" /></mat-checkbox>
+        </div>
+        <div class="single-source-container">
+          <span class="source-title">Gemini 的对话 (1 条)</span>
+          <mat-icon>expand_less</mat-icon>
+          <mat-checkbox checked><input type="checkbox" checked /></mat-checkbox>
+        </div>
+        <div class="single-source-container"><span class="source-title">单条对话</span><mat-checkbox checked><input type="checkbox" checked /></mat-checkbox></div>
+      </aside>
+    `;
+    const iconExpandedState = getSelectionState(document);
+    expect(iconExpandedState.checkedItems[0].isExpanded).toBe(true);
+    expect(iconExpandedState.selectedCount).toBe(1);
+  });
+
+  it('findGroupExpandToggle avoids checkboxes and menu buttons', () => {
+    document.body.innerHTML = `
+      <div class="single-source-container">
+        <mat-checkbox aria-expanded="false"><input type="checkbox" /></mat-checkbox>
+        <button type="button" aria-haspopup="menu" aria-label="更多选项"><mat-icon>more_vert</mat-icon></button>
+        <button type="button" id="expand-btn"><mat-icon>expand_more</mat-icon></button>
+        <span class="source-title">Gemini 的对话 (3 条)</span>
+      </div>
+    `;
+    const row = document.querySelector('.single-source-container') as HTMLElement;
+    const toggle = findGroupExpandToggle(row);
+    expect(toggle?.id).toBe('expand-btn');
+
+    document.body.innerHTML = `
+      <div class="single-source-container">
+        <mat-checkbox><input type="checkbox" /></mat-checkbox>
+        <button type="button" aria-label="More options"><mat-icon>more_vert</mat-icon></button>
+        <span class="source-title" id="title-toggle">Gemini 的对话 (3 条)</span>
+      </div>
+    `;
+    const row2 = document.querySelector('.single-source-container') as HTMLElement;
+    const toggle2 = findGroupExpandToggle(row2);
+    expect(toggle2?.id).toBe('title-toggle');
   });
 
   it('strips mat-icon ligatures when extracting row titles', () => {

@@ -1,3 +1,7 @@
+import {
+  findGroupExpandToggle,
+  getSelectionState,
+} from '../content/dom-locator';
 import { formatDocumentMarkdown } from '../core/markdown';
 import {
   buildZipFilename,
@@ -6,7 +10,12 @@ import {
   triggerBrowserDownload,
 } from '../core/packager';
 import { t } from '../shared/i18n';
-import type { ExportSettings, ExportedDoc, SelectionState } from '../shared/types';
+import type {
+  CheckedDomItem,
+  ExportSettings,
+  ExportedDoc,
+  SelectionState,
+} from '../shared/types';
 import { extractViaDom } from './dom-provider';
 import { extractViaRpc, type ProgressCallback } from './rpc-provider';
 
@@ -32,8 +41,109 @@ function getNotebookTitleFromDocument(): string {
   return docTitle || 'Gemini Notebook';
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException('Aborted', 'AbortError'));
+    };
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+async function expandGroupsAndCollectCheckedItems(
+  groupHeaders: CheckedDomItem[],
+  baselineSelection: SelectionState,
+  signal?: AbortSignal,
+): Promise<CheckedDomItem[]> {
+  const baselineRowSet = new Set<HTMLElement>();
+  for (const item of baselineSelection.checkedItems) {
+    if (item.rowElement) {
+      baselineRowSet.add(item.rowElement);
+    }
+  }
+
+  const collected: CheckedDomItem[] = [];
+  const collectedRowSet = new Set<HTMLElement>();
+
+  for (const group of groupHeaders) {
+    if (signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
+    if (!group.rowElement) continue;
+
+    const toggle = findGroupExpandToggle(group.rowElement);
+    if (!toggle) continue;
+
+    const expectedCount =
+      group.groupCount && group.groupCount > 0 ? group.groupCount : undefined;
+    let newlyFound: CheckedDomItem[] = [];
+
+    toggle.click();
+    try {
+      let lastCount = 0;
+      let stableTicks = 0;
+      const maxAttempts = 15;
+
+      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        await sleep(100, signal);
+        const current = getSelectionState(document);
+        newlyFound = current.checkedItems.filter(
+          (item) =>
+            !item.isGroupHeader &&
+            item.rowElement &&
+            !baselineRowSet.has(item.rowElement) &&
+            !collectedRowSet.has(item.rowElement),
+        );
+
+        if (expectedCount != null && newlyFound.length >= expectedCount) {
+          break;
+        }
+        if (newlyFound.length > 0) {
+          if (newlyFound.length === lastCount) {
+            stableTicks += 1;
+            if (stableTicks >= 2) {
+              break;
+            }
+          } else {
+            lastCount = newlyFound.length;
+            stableTicks = 0;
+          }
+        }
+      }
+    } finally {
+      toggle.click();
+    }
+
+    for (const item of newlyFound) {
+      if (item.rowElement) {
+        collectedRowSet.add(item.rowElement);
+      }
+      collected.push(item);
+    }
+  }
+
+  return collected;
+}
+
+function appendUniqueDocs(target: ExportedDoc[], incoming: ExportedDoc[]): void {
+  const seenIds = new Set<string>();
+  for (const doc of target) {
+    if (doc.id) seenIds.add(doc.id);
+  }
+  for (const doc of incoming) {
+    if (doc.id && seenIds.has(doc.id)) continue;
+    if (doc.id) seenIds.add(doc.id);
+    target.push(doc);
+  }
 }
 
 export async function runExport(
@@ -59,16 +169,59 @@ export async function runExport(
         notebookTitle = rpcRes.notebookTitle;
       }
       docs = rpcRes.docs;
+      const unmatchedForDom = rpcRes.unmatchedItems.filter((item) => !item.isGroupHeader);
+      let expandedChildItems: CheckedDomItem[] = [];
+
+      if (rpcRes.unresolvedGroupHeaders.length > 0 && !signal?.aborted) {
+        expandedChildItems = await expandGroupsAndCollectCheckedItems(
+          rpcRes.unresolvedGroupHeaders,
+          selection,
+          signal,
+        );
+        if (expandedChildItems.length > 0 && !signal?.aborted) {
+          const expandedSelection: SelectionState = {
+            hasSelectAll: selection.hasSelectAll,
+            selectAllChecked: false,
+            totalRows: expandedChildItems.length,
+            checkedItems: expandedChildItems,
+            selectedCount: expandedChildItems.length,
+            visibleSourceTitles: expandedChildItems.map((item) => item.title),
+            uncheckedCollapsedGroupCount: 0,
+          };
+          const expandedRpcRes = await extractViaRpc(
+            expandedSelection,
+            onProgress,
+            signal,
+          );
+          if (
+            expandedRpcRes.notebookTitle &&
+            expandedRpcRes.notebookTitle !== 'Gemini Notebook'
+          ) {
+            notebookTitle = expandedRpcRes.notebookTitle;
+          }
+          appendUniqueDocs(docs, expandedRpcRes.docs);
+          unmatchedForDom.push(
+            ...expandedRpcRes.unmatchedItems.filter((item) => !item.isGroupHeader),
+          );
+        }
+      }
 
       // In auto mode, fall back to DOM for anything RPC missed or if RPC returned 0 docs
       if (settings.extractMode === 'auto') {
         const remaining =
-          docs.length === 0 ? selection.checkedItems : rpcRes.unmatchedItems;
+          docs.length === 0
+            ? (expandedChildItems.length > 0
+                ? [
+                    ...selection.checkedItems.filter((item) => !item.isGroupHeader),
+                    ...expandedChildItems,
+                  ]
+                : selection.checkedItems.filter((item) => !item.isGroupHeader))
+            : unmatchedForDom;
         if (remaining.length > 0 && !signal?.aborted) {
           const domDocs = await extractViaDom(remaining, notebookTitle, onProgress, signal);
           if (domDocs.length > 0) {
             usedFallbackDom = true;
-            docs.push(...domDocs);
+            appendUniqueDocs(docs, domDocs);
           }
         }
       }

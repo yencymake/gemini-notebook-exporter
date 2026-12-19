@@ -37,7 +37,7 @@ async function handleDownloadClick(): Promise<void> {
 
   const controller = new AbortController();
   activeAbortController = controller;
-  buttonCtrl.setExporting(true, 0, selection.checkedItems.length);
+  buttonCtrl.setExporting(true, 0, selection.selectedCount);
 
   try {
     await runExport(
@@ -77,7 +77,7 @@ function syncUiWithDom(): void {
 
   buttonCtrl.mount(anchor);
   const selection = getSelectionState(document);
-  buttonCtrl.updateSelection(selection.checkedItems.length, selection.selectAllChecked);
+  buttonCtrl.updateSelection(selection.selectedCount, selection.selectAllChecked);
 }
 
 function isOwnUiNode(target: Node): boolean {

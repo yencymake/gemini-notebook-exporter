@@ -345,26 +345,209 @@ function findSourceRows(
   return { rows: [], selectorMatched: null };
 }
 
+const EXPAND_UP_ICON_RE = /^(expand_less|keyboard_arrow_up|arrow_drop_up)$/i;
+const EXPAND_DOWN_ICON_RE =
+  /^(expand_more|keyboard_arrow_down|arrow_drop_down|chevron_right)$/i;
+const EXPAND_ICON_SELECTOR =
+  'mat-icon, .material-icons, .material-symbols-outlined, .material-symbols-rounded';
+const MENU_BUTTON_SELECTOR =
+  'button[aria-haspopup], button[aria-label*="更多"], button[aria-label*="More" i], button[aria-label*="Menu" i], button[aria-label*="选项"]';
+
+function isElementVisible(el: Element): boolean {
+  if (el.hasAttribute('hidden')) return false;
+  if (el instanceof HTMLElement && el.style.display === 'none') return false;
+  return true;
+}
+
+function containsOtherSourceRow(container: Element, selfRow: HTMLElement): boolean {
+  for (const selector of SOURCE_ROW_SELECTORS) {
+    const matches = container.querySelectorAll(selector);
+    for (const match of matches) {
+      if (match !== selfRow && !selfRow.contains(match) && !match.contains(selfRow)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+export function isGroupRowExpanded(rowEl: HTMLElement): boolean {
+  // 1. aria-expanded on self, descendant, or nearest expansion header ancestor
+  const selfExpanded = rowEl.getAttribute('aria-expanded');
+  if (selfExpanded === 'true') return true;
+  if (selfExpanded === 'false') return false;
+
+  const innerExpandedEl = rowEl.querySelector('[aria-expanded]');
+  const innerExpanded = innerExpandedEl?.getAttribute('aria-expanded');
+  if (innerExpanded === 'true') return true;
+  if (innerExpanded === 'false') return false;
+
+  const ancestorExpandedEl = rowEl.closest('mat-expansion-panel-header, [aria-expanded]');
+  const ancestorExpanded = ancestorExpandedEl?.getAttribute('aria-expanded');
+  if (ancestorExpanded === 'true') return true;
+  if (ancestorExpanded === 'false') return false;
+
+  // 2. mat-expansion-panel expanded state
+  const expansionPanel = rowEl.closest('mat-expansion-panel, [class*="expansion-panel"]');
+  if (expansionPanel) {
+    return (
+      expansionPanel.classList.contains('mat-expanded') ||
+      expansionPanel.classList.contains('expanded')
+    );
+  }
+
+  // 3. Visible sibling or child container holding nested source rows
+  const childContainerSelector =
+    '.mat-expansion-panel-body, [class*="children"], [class*="nested"], [class*="group-items"], [class*="sub-source"], [role="region"], [role="group"]';
+  const sibling = rowEl.nextElementSibling;
+  if (
+    sibling &&
+    isElementVisible(sibling) &&
+    sibling.matches(childContainerSelector) &&
+    containsOtherSourceRow(sibling, rowEl)
+  ) {
+    return true;
+  }
+
+  const parent = rowEl.parentElement;
+  if (parent) {
+    const nestedContainers = parent.querySelectorAll(childContainerSelector);
+    for (const container of nestedContainers) {
+      if (
+        isElementVisible(container) &&
+        !container.contains(rowEl) &&
+        containsOtherSourceRow(container, rowEl)
+      ) {
+        return true;
+      }
+    }
+  }
+
+  // 4. Icon ligature direction
+  const icons = rowEl.querySelectorAll(EXPAND_ICON_SELECTOR);
+  for (const icon of icons) {
+    const iconText = (icon.textContent ?? '').trim();
+    if (EXPAND_UP_ICON_RE.test(iconText)) return true;
+    if (EXPAND_DOWN_ICON_RE.test(iconText)) return false;
+  }
+
+  return false;
+}
+
+function isExcludedToggle(el: HTMLElement): boolean {
+  return Boolean(
+    el.matches(CHECKBOX_SELECTOR) ||
+      el.closest(CHECKBOX_SELECTOR) ||
+      el.matches(MENU_BUTTON_SELECTOR) ||
+      el.closest(MENU_BUTTON_SELECTOR),
+  );
+}
+
+export function findGroupExpandToggle(rowEl: HTMLElement): HTMLElement | null {
+  // 1. Expansion panel header ancestor (or self)
+  const panelHeader = rowEl.closest('mat-expansion-panel-header');
+  if (panelHeader instanceof HTMLElement && !isExcludedToggle(panelHeader)) {
+    return panelHeader;
+  }
+
+  // 2. Descendant [aria-expanded] excluding checkbox & menu button
+  const ariaExpanders = rowEl.querySelectorAll('[aria-expanded]');
+  for (const el of ariaExpanders) {
+    if (el instanceof HTMLElement && !isExcludedToggle(el)) {
+      return el;
+    }
+  }
+
+  // 3. Descendant button / [role="button"] containing expand/arrow icon
+  const buttons = rowEl.querySelectorAll('button, [role="button"]');
+  for (const btn of buttons) {
+    if (!(btn instanceof HTMLElement) || isExcludedToggle(btn)) continue;
+    const icons = btn.querySelectorAll(EXPAND_ICON_SELECTOR);
+    for (const icon of icons) {
+      const text = (icon.textContent ?? '').trim();
+      if (EXPAND_UP_ICON_RE.test(text) || EXPAND_DOWN_ICON_RE.test(text)) {
+        return btn;
+      }
+    }
+  }
+
+  // 4. Explicit title element outside checkbox
+  for (const selector of EXPLICIT_TITLE_SELECTORS) {
+    const titleEl = rowEl.querySelector(selector);
+    if (titleEl instanceof HTMLElement && !isExcludedToggle(titleEl)) {
+      return titleEl;
+    }
+  }
+
+  // 5. Fallback to row itself unless it is a checkbox
+  if (!isExcludedToggle(rowEl)) {
+    return rowEl;
+  }
+
+  return null;
+}
+
 export function getSelectionState(root: ParentNode = document): SelectionState {
   const anchor = findSelectAllAnchor(root);
   const selectAllChecked = anchor ? isCheckboxChecked(anchor.checkboxElement) : false;
   const { rows } = findSourceRows(root, anchor);
 
   const checkedItems: CheckedDomItem[] = [];
+  const visibleSourceTitles: string[] = [];
+  let uncheckedCollapsedGroupCount = 0;
+
   for (const row of rows) {
     const cb = findCheckboxNear(row);
-    if (!isCheckboxChecked(cb)) continue;
+    const checked = isCheckboxChecked(cb);
     const rawText = extractCleanTitle(row);
     const groupMatch = rawText.match(GROUP_COUNT_RE);
     const title = groupMatch ? rawText.replace(GROUP_COUNT_RE, '').trim() : rawText;
 
-    checkedItems.push({
-      title: title || rawText || 'Untitled',
-      rawText,
-      isGroupHeader: Boolean(groupMatch),
-      groupCount: groupMatch ? Number(groupMatch[1]) : undefined,
-      rowElement: row,
-    });
+    if (groupMatch) {
+      const isExpanded = isGroupRowExpanded(row);
+      const groupCount = Number(groupMatch[1]);
+      if (checked) {
+        checkedItems.push({
+          title: title || rawText || 'Untitled',
+          rawText,
+          isGroupHeader: true,
+          groupCount,
+          isExpanded,
+          rowElement: row,
+        });
+      } else if (!isExpanded) {
+        uncheckedCollapsedGroupCount += 1;
+      }
+    } else {
+      const visibleTitle = title || rawText;
+      if (visibleTitle) {
+        visibleSourceTitles.push(visibleTitle);
+      }
+      if (checked) {
+        checkedItems.push({
+          title: visibleTitle || 'Untitled',
+          rawText,
+          isGroupHeader: false,
+          rowElement: row,
+        });
+      }
+    }
+  }
+
+  const checkedRegularCount = checkedItems.filter((item) => !item.isGroupHeader).length;
+  const collapsedGroupCount = checkedItems.reduce((sum, item) => {
+    if (item.isGroupHeader && !item.isExpanded) {
+      return sum + (item.groupCount && item.groupCount > 0 ? item.groupCount : 1);
+    }
+    return sum;
+  }, 0);
+
+  let selectedCount = checkedRegularCount + collapsedGroupCount;
+  if (selectedCount === 0 && checkedItems.length > 0) {
+    selectedCount = checkedItems.reduce(
+      (sum, item) => sum + (item.groupCount && item.groupCount > 0 ? item.groupCount : 1),
+      0,
+    );
   }
 
   return {
@@ -372,6 +555,9 @@ export function getSelectionState(root: ParentNode = document): SelectionState {
     selectAllChecked,
     totalRows: rows.length,
     checkedItems,
+    selectedCount,
+    visibleSourceTitles,
+    uncheckedCollapsedGroupCount,
   };
 }
 
@@ -400,7 +586,7 @@ export function collectDiagnostics(
     selectAllFound: Boolean(anchor),
     selectAllChecked: state.selectAllChecked,
     totalRowCandidates: rows.length,
-    checkedCount: state.checkedItems.length,
+    checkedCount: state.selectedCount,
     checkedTitlesPreview: state.checkedItems.slice(0, 10).map((item) => item.rawText),
     buttonMounted,
     bridge,

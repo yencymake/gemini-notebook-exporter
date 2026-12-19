@@ -47,6 +47,7 @@ export interface CheckedDomItem {
   rawText: string;
   isGroupHeader: boolean;
   groupCount?: number;
+  isExpanded?: boolean;
   rowElement?: HTMLElement;
 }
 
@@ -55,6 +56,9 @@ export interface SelectionState {
   selectAllChecked: boolean;
   totalRows: number;
   checkedItems: CheckedDomItem[];
+  selectedCount: number;
+  visibleSourceTitles: string[];
+  uncheckedCollapsedGroupCount: number;
 }
 
 export interface BridgeContextInfo {

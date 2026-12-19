@@ -14,6 +14,7 @@ export interface RpcExtractionResult {
   notebookTitle: string;
   docs: ExportedDoc[];
   unmatchedItems: CheckedDomItem[];
+  unresolvedGroupHeaders: CheckedDomItem[];
 }
 
 export interface ProgressCallback {
@@ -22,7 +23,7 @@ export interface ProgressCallback {
 
 const RPC_CONCURRENCY = 3;
 
-function matchByTitle<T extends { title: string }>(
+function matchExactByTitle<T extends { title: string }>(
   checkedTitle: string,
   candidates: T[],
   usedIndices: Set<number>,
@@ -30,15 +31,23 @@ function matchByTitle<T extends { title: string }>(
   const target = normalizeMatchTitle(checkedTitle);
   if (!target) return null;
 
-  // 1. Exact normalized match
   for (let i = 0; i < candidates.length; i += 1) {
     if (usedIndices.has(i)) continue;
     if (normalizeMatchTitle(candidates[i].title) === target) {
       return { item: candidates[i], index: i };
     }
   }
+  return null;
+}
 
-  // 2. Prefix / containment match
+function matchContainsByTitle<T extends { title: string }>(
+  checkedTitle: string,
+  candidates: T[],
+  usedIndices: Set<number>,
+): { item: T; index: number } | null {
+  const target = normalizeMatchTitle(checkedTitle);
+  if (!target) return null;
+
   for (let i = 0; i < candidates.length; i += 1) {
     if (usedIndices.has(i)) continue;
     const cand = normalizeMatchTitle(candidates[i].title);
@@ -46,8 +55,42 @@ function matchByTitle<T extends { title: string }>(
       return { item: candidates[i], index: i };
     }
   }
-
   return null;
+}
+
+function matchTitlesTwoPass<T extends { title: string }, Q>(
+  queries: Q[],
+  getTitle: (query: Q) => string,
+  candidates: T[],
+  usedIndices: Set<number>,
+): { matched: Array<{ query: Q; item: T; index: number }>; unmatched: Q[] } {
+  const matched: Array<{ query: Q; item: T; index: number }> = [];
+  const pending: Q[] = [];
+
+  // Pass 1: exact normalized title match
+  for (const query of queries) {
+    const exact = matchExactByTitle(getTitle(query), candidates, usedIndices);
+    if (exact) {
+      usedIndices.add(exact.index);
+      matched.push({ query, item: exact.item, index: exact.index });
+    } else {
+      pending.push(query);
+    }
+  }
+
+  // Pass 2: prefix / containment match for remaining items
+  const unmatched: Q[] = [];
+  for (const query of pending) {
+    const partial = matchContainsByTitle(getTitle(query), candidates, usedIndices);
+    if (partial) {
+      usedIndices.add(partial.index);
+      matched.push({ query, item: partial.item, index: partial.index });
+    } else {
+      unmatched.push(query);
+    }
+  }
+
+  return { matched, unmatched };
 }
 
 async function runWithConcurrency<T, R>(
@@ -88,6 +131,7 @@ export async function extractViaRpc(
   const matchedSources: SourceMeta[] = [];
   const matchedNotes: NoteRecord[] = [];
   const unmatchedItems: CheckedDomItem[] = [];
+  const unresolvedGroupHeaders: CheckedDomItem[] = [];
 
   if (
     selection.selectAllChecked &&
@@ -99,22 +143,79 @@ export async function extractViaRpc(
     const usedSourceIdx = new Set<number>();
     const usedNoteIdx = new Set<number>();
 
-    for (const item of selection.checkedItems) {
-      const srcMatch = matchByTitle(item.title, index.sources, usedSourceIdx);
-      if (srcMatch) {
-        usedSourceIdx.add(srcMatch.index);
-        matchedSources.push(srcMatch.item);
-        continue;
+    const checkedRegular = selection.checkedItems.filter((item) => !item.isGroupHeader);
+    const checkedGroups = selection.checkedItems.filter((item) => item.isGroupHeader);
+
+    const srcPass = matchTitlesTwoPass(
+      checkedRegular,
+      (item) => item.title,
+      index.sources,
+      usedSourceIdx,
+    );
+    for (const m of srcPass.matched) {
+      matchedSources.push(m.item);
+    }
+
+    const notePass = matchTitlesTwoPass(
+      srcPass.unmatched,
+      (item) => item.title,
+      index.notes,
+      usedNoteIdx,
+    );
+    for (const m of notePass.matched) {
+      matchedNotes.push(m.item);
+    }
+    unmatchedItems.push(...notePass.unmatched);
+
+    if (checkedGroups.length > 0) {
+      // Match all visible non-group DOM titles against a fresh index set first,
+      // then union already-matched checked regular indices so checked items don't get matched twice.
+      const visibleSourceIdx = new Set<number>();
+      matchTitlesTwoPass(
+        selection.visibleSourceTitles ?? [],
+        (title) => title,
+        index.sources,
+        visibleSourceIdx,
+      );
+      for (const idx of usedSourceIdx) {
+        visibleSourceIdx.add(idx);
       }
 
-      const noteMatch = matchByTitle(item.title, index.notes, usedNoteIdx);
-      if (noteMatch) {
-        usedNoteIdx.add(noteMatch.index);
-        matchedNotes.push(noteMatch.item);
-        continue;
+      const hiddenSources: Array<{ source: SourceMeta; index: number }> = [];
+      for (let i = 0; i < index.sources.length; i += 1) {
+        if (!visibleSourceIdx.has(i)) {
+          hiddenSources.push({ source: index.sources[i], index: i });
+        }
       }
 
-      unmatchedItems.push(item);
+      const collapsedCheckedGroups = checkedGroups.filter((g) => !g.isExpanded);
+      const targetGroups =
+        collapsedCheckedGroups.length > 0
+          ? collapsedCheckedGroups
+          : checkedRegular.length === 0 && hiddenSources.length > 0
+            ? checkedGroups
+            : [];
+
+      if (targetGroups.length > 0 && hiddenSources.length > 0) {
+        const expectedHiddenCount = targetGroups.reduce(
+          (sum, g) => sum + (g.groupCount ?? 0),
+          0,
+        );
+        const uncheckedCollapsedCount = selection.uncheckedCollapsedGroupCount ?? 0;
+
+        if (
+          uncheckedCollapsedCount === 0 &&
+          expectedHiddenCount > 0 &&
+          hiddenSources.length <= expectedHiddenCount
+        ) {
+          for (const h of hiddenSources) {
+            usedSourceIdx.add(h.index);
+            matchedSources.push(h.source);
+          }
+        } else {
+          unresolvedGroupHeaders.push(...targetGroups);
+        }
+      }
     }
   }
 
@@ -179,5 +280,6 @@ export async function extractViaRpc(
     notebookTitle: index.notebookTitle,
     docs,
     unmatchedItems,
+    unresolvedGroupHeaders,
   };
 }
