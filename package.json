@@ -1,6 +1,6 @@
 {
   "name": "gemini-notebook-exporter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "license": "MIT",
   "description": "Lightweight MV3 Chrome extension to export selected Gemini Notebook (formerly NotebookLM) sources as clean Markdown or ZIP.",
